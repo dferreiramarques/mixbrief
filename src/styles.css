@@ -144,8 +144,3 @@ footer.vc-rail{flex-wrap:wrap}
   .vc-brand__sub{display:none}
 }
 
-/* Correção ao design system: a ranhura dos campos é escura nos dois temas, mas o texto usava --vc-text
-   (escuro no tema claro). Usa a cor fixa de texto sobre ranhura, como .vc-tag e .vc-readout. */
-.vc-input{color:var(--vc-knob-fg)}
-.vc-input::placeholder{color:#99927e}
-.vc-select::after{border-top-color:#b3ab95}

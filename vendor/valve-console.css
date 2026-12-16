@@ -68,6 +68,8 @@
   --vc-lamp:#d9a84e; --vc-lamp-glow:rgba(217,168,78,.45);
   --vc-led-off:#4a4436;
   --vc-slot-deep:#17150f;
+  /* texto sobre ranhura (campos, mostradores): a ranhura é escura nos dois temas */
+  --vc-slot-fg:#ece5d2; --vc-slot-fg-muted:#b3ab95; --vc-slot-fg-faint:#99927e;
   --vc-progress-hi:#eec87c; --vc-progress-mid:#c59a3f; --vc-progress-lo:#a97e26;
 }
 
@@ -293,10 +295,10 @@ label.vc-btn input[type=file]{display:none}
 
 /* ── INPUT / SELECT — campo rebaixado ── */
 .vc-input{display:block;width:100%;min-height:var(--vc-control-h);padding:var(--vc-space-4) var(--vc-space-6);
-  background:linear-gradient(180deg,var(--vc-slot-hi),var(--vc-slot-lo));color:var(--vc-text);
+  background:linear-gradient(180deg,var(--vc-slot-hi),var(--vc-slot-lo));color:var(--vc-slot-fg);
   border:var(--vc-border-w) solid var(--vc-shade-lg);border-radius:var(--vc-radius-md);box-shadow:var(--vc-recess);
   transition:border-color var(--vc-t),box-shadow var(--vc-t)}
-.vc-input::placeholder{color:var(--vc-text-faint)}
+.vc-input::placeholder{color:var(--vc-slot-fg-faint)}
 .vc-input:hover{border-color:var(--vc-field-hover)}
 .vc-input:focus{border-color:var(--vc-warn);box-shadow:var(--vc-recess),0 0 0 3px var(--vc-highlight-bg)}
 .vc-input:disabled{opacity:.5}
@@ -305,7 +307,7 @@ textarea.vc-input{min-height:80px;resize:vertical}
 .vc-select select{-webkit-appearance:none;appearance:none;cursor:pointer;padding-right:28px;text-overflow:ellipsis}
 .vc-select select option{background:var(--vc-panel);color:var(--vc-text)}
 .vc-select::after{content:'';position:absolute;right:11px;top:50%;margin-top:-2px;pointer-events:none;
-  border:4px solid transparent;border-top:5px solid var(--vc-text-muted);border-bottom:0}
+  border:4px solid transparent;border-top:5px solid var(--vc-slot-fg-muted);border-bottom:0}
 .vc-inputgroup{display:inline-flex;align-items:stretch}
 .vc-inputgroup .vc-input{border-radius:var(--vc-radius-md) 0 0 var(--vc-radius-md);font-family:var(--vc-mono);text-align:right}
 .vc-inputgroup__addon{--_plate:var(--vc-panel-hover);display:flex;align-items:center;padding:0 var(--vc-space-5);
