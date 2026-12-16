@@ -1,0 +1,491 @@
+/* ============================================================
+   Valve Console — tokens
+   Look de mesa de som a válvulas dos anos 50: chapa metálica
+   pintada, botões de baquelite, letras gravadas, faders cromados
+   e VU meters quentes.
+
+   Regra: só as CORES mudam entre temas. Tudo o que não é cor
+   (escala, espaçamento, raios, geometria das sombras, motion)
+   é definido UMA vez em :root. Os blocos de tema só contêm cores.
+   ============================================================ */
+
+:root{
+  /* ── Tipografia ── */
+  --vc-font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --vc-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --vc-text-2xs:10px;   /* legendas de leitura (tcap) */
+  --vc-text-xs:11px;    /* teclas seletoras, tags */
+  --vc-text-sm:12px;    /* etiquetas gravadas, títulos de painel */
+  --vc-text-md:13px;    /* botões, linhas de lista */
+  --vc-text-base:14px;  /* corpo */
+  --vc-text-lg:16px;
+  --vc-text-xl:22px;    /* leitura grande (contador) */
+  --vc-text-display:56px;
+  --vc-weight-regular:400; --vc-weight-medium:500; --vc-weight-semibold:600; --vc-weight-bold:700;
+  --vc-leading:1.5; --vc-leading-tight:1.2;
+  --vc-track-engraved:.12em;   /* letras gravadas em maiúsculas */
+  --vc-track-brand:.16em;
+  --vc-track-key:.09em;
+
+  /* ── Espaçamento (base 4px) ── */
+  --vc-space-1:2px; --vc-space-2:4px; --vc-space-3:6px; --vc-space-4:8px; --vc-space-5:10px;
+  --vc-space-6:12px; --vc-space-7:16px; --vc-space-8:20px; --vc-space-9:24px; --vc-space-10:32px;
+
+  /* ── Forma ── */
+  --vc-radius-sm:3px;  /* teclas, tags */
+  --vc-radius-md:4px;  /* botões, campos */
+  --vc-radius-lg:6px;
+  --vc-radius-xl:10px; /* painéis, diálogos */
+  --vc-radius-pill:999px;
+  --vc-border-w:1px;
+  --vc-control-h:36px;   /* altura de botão/campo */
+  --vc-control-h-sm:30px;
+  --vc-screw:9px;
+
+  /* ── Motion ── */
+  --vc-t:.15s;
+  --vc-t-press:.06s;
+  --vc-ease-out:cubic-bezier(.16,1,.3,1);
+
+  /* ── Geometria das sombras (cores vêm dos tokens --vc-shade-* / --vc-sheen-*) ── */
+  --vc-bevel:inset 0 1px 0 var(--vc-sheen-md),inset 0 -2px 3px var(--vc-shade-sm),0 1px 2px var(--vc-shade-md);
+  --vc-bevel-pressed:inset 0 2px 5px var(--vc-shade-lg);
+  --vc-recess:inset 0 2px 5px var(--vc-shade-lg),0 1px 0 var(--vc-sheen-sm);
+  --vc-recess-sm:inset 0 1px 2px var(--vc-shade-md),0 1px 0 var(--vc-sheen-sm);
+  --vc-raise:0 4px 10px var(--vc-shade-sm),inset 0 1px 0 var(--vc-sheen-md),inset 0 -1px 0 var(--vc-shade-xs);
+  --vc-raise-knob:0 4px 7px var(--vc-shade-md),inset 0 1px 1px var(--vc-sheen-md),inset 0 -3px 6px var(--vc-shade-sm);
+  --vc-overlay:0 18px 30px -8px var(--vc-shade-overlay),inset 0 1px 0 var(--vc-sheen-md);
+  --vc-engrave:0 1px 0 var(--vc-engrave-color);
+
+  /* ── Materiais físicos (iguais nos dois temas: são objetos, não superfícies) ── */
+  --vc-chrome-hi:#f2eee1; --vc-chrome-mid:#c5c0ae; --vc-chrome-lo:#a19c8b; --vc-chrome-groove:rgba(50,44,32,.55);
+  --vc-screw-hi:#f2eee1; --vc-screw-mid:#bcb7a5; --vc-screw-lo:#7d7869;
+  --vc-knob-fg:#ece5d2;
+  --vc-rec-hi:#e26a58; --vc-rec-lo:#a82a1a; --vc-rec-fg:#f6ecdd;
+  --vc-amber-hi:#e6bd64; --vc-amber-lo:#b38226; --vc-amber-fg:#241d0e;
+  --vc-meter-face-hi:#ece4cc; --vc-meter-face-lo:#cfc5a8; --vc-meter-bezel:#35301f;
+  --vc-meter-red:rgba(184,53,42,.55); --vc-needle:#8a2a1c; --vc-needle-pivot:#9a937e;
+  --vc-lamp:#d9a84e; --vc-lamp-glow:rgba(217,168,78,.45);
+  --vc-led-off:#4a4436;
+  --vc-slot-deep:#17150f;
+  --vc-progress-hi:#eec87c; --vc-progress-mid:#c59a3f; --vc-progress-lo:#a97e26;
+}
+
+/* ── Tema escuro (tema de referência) ── */
+:root,
+[data-theme="dark"]{
+  color-scheme:dark;
+  --vc-primary:#b98a2e; --vc-primary-hover:#c79a3f; --vc-primary-contrast:#221c10;
+  --vc-highlight-bg:rgba(185,138,46,.16); --vc-highlight-border:rgba(185,138,46,.5);
+  --vc-ground:#141210; --vc-panel:#2a261e; --vc-panel-hover:#332e24; --vc-border:#453e30;
+  --vc-text:#e9e3d2; --vc-text-muted:#b0a995; --vc-text-faint:#99927e;
+  --vc-field-hover:#5a5342;
+  --vc-secondary-bg:#383327; --vc-secondary-hover:#453f30; --vc-secondary-fg:#ded7c4;
+  --vc-switch-handle:#cfc8b6;
+  --vc-danger:#ec7060; --vc-danger-hover:#f28474; --vc-danger-contrast:#221b10;
+  --vc-success:#8aa355; --vc-warn:#d3a03c; --vc-info:#6f9dc8;
+  --vc-rec:#d84b3a;
+  --vc-mask:rgba(0,0,0,.7);
+  --vc-knob-hi:#7d7461; --vc-knob-lo:#453e2c;
+  --vc-slot-hi:#100e0b; --vc-slot-lo:#1f1b14;
+  --vc-shade-xs:rgba(0,0,0,.15); --vc-shade-sm:rgba(0,0,0,.28); --vc-shade-md:rgba(0,0,0,.42); --vc-shade-lg:rgba(0,0,0,.5);
+  --vc-shade-overlay:rgba(0,0,0,.6);
+  --vc-sheen-sm:rgba(255,255,255,.1); --vc-sheen-md:rgba(255,255,255,.22);
+  --vc-engrave-color:rgba(0,0,0,.55);
+}
+
+/* ── Tema claro: mesma estrutura, só troca cores ── */
+[data-theme="light"]{
+  color-scheme:light;
+  --vc-primary:#474336; --vc-primary-hover:#565144; --vc-primary-contrast:#efe8d5;
+  --vc-highlight-bg:#ddd8c8; --vc-highlight-border:#9d9784;
+  --vc-ground:#a9a494; --vc-panel:#cfcabb; --vc-panel-hover:#c3beb0; --vc-border:#8f8a7a;
+  --vc-text:#38352f; --vc-text-muted:#4f4a43; --vc-text-faint:#5c5750;
+  --vc-field-hover:#6f6a5c;
+  --vc-secondary-bg:#beb9a8; --vc-secondary-hover:#b0ab9a; --vc-secondary-fg:#3d3a31;
+  --vc-switch-handle:#d7d3c6;
+  --vc-danger:#9e2b21; --vc-danger-hover:#b8352a; --vc-danger-contrast:#f4ede0;
+  --vc-success:#435a2a; --vc-warn:#6e4d0e; --vc-info:#2a4f7c;
+  --vc-rec:#c0392b;
+  --vc-mask:rgba(40,36,28,.45);
+  --vc-knob-hi:#6b6659; --vc-knob-lo:#454133;
+  --vc-slot-hi:#23201a; --vc-slot-lo:#332f24;
+  --vc-shade-xs:rgba(0,0,0,.12); --vc-shade-sm:rgba(0,0,0,.22); --vc-shade-md:rgba(0,0,0,.32); --vc-shade-lg:rgba(0,0,0,.42);
+  --vc-shade-overlay:rgba(40,36,28,.4);
+  --vc-sheen-sm:rgba(255,255,255,.25); --vc-sheen-md:rgba(255,255,255,.35);
+  --vc-engrave-color:rgba(255,255,255,.3);
+}
+
+/* Sem data-theme: segue o sistema */
+@media (prefers-color-scheme:light){
+  :root:not([data-theme]){
+    color-scheme:light;
+    --vc-primary:#474336; --vc-primary-hover:#565144; --vc-primary-contrast:#efe8d5;
+    --vc-highlight-bg:#ddd8c8; --vc-highlight-border:#9d9784;
+    --vc-ground:#a9a494; --vc-panel:#cfcabb; --vc-panel-hover:#c3beb0; --vc-border:#8f8a7a;
+    --vc-text:#38352f; --vc-text-muted:#4f4a43; --vc-text-faint:#5c5750;
+    --vc-field-hover:#6f6a5c;
+    --vc-secondary-bg:#beb9a8; --vc-secondary-hover:#b0ab9a; --vc-secondary-fg:#3d3a31;
+    --vc-switch-handle:#d7d3c6;
+    --vc-danger:#9e2b21; --vc-danger-hover:#b8352a; --vc-danger-contrast:#f4ede0;
+    --vc-success:#435a2a; --vc-warn:#6e4d0e; --vc-info:#2a4f7c;
+    --vc-rec:#c0392b;
+    --vc-mask:rgba(40,36,28,.45);
+    --vc-knob-hi:#6b6659; --vc-knob-lo:#454133;
+    --vc-slot-hi:#23201a; --vc-slot-lo:#332f24;
+    --vc-shade-xs:rgba(0,0,0,.12); --vc-shade-sm:rgba(0,0,0,.22); --vc-shade-md:rgba(0,0,0,.32); --vc-shade-lg:rgba(0,0,0,.42);
+    --vc-shade-overlay:rgba(40,36,28,.4);
+    --vc-sheen-sm:rgba(255,255,255,.25); --vc-sheen-md:rgba(255,255,255,.35);
+    --vc-engrave-color:rgba(255,255,255,.3);
+  }
+}
+
+/* Valve Console — base */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:var(--vc-font);font-size:var(--vc-text-base);line-height:var(--vc-leading);color:var(--vc-text);
+  background:var(--vc-ground);
+  background-image:linear-gradient(180deg,var(--vc-ground),color-mix(in srgb,var(--vc-ground) 72%,#000 28%) 180px);
+  background-repeat:no-repeat;min-height:100vh;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--vc-warn);outline-offset:2px}
+::selection{background:var(--vc-highlight-bg)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* Etiqueta gravada — o "tipo" de assinatura do sistema */
+.vc-engraved{font-size:var(--vc-text-sm);font-weight:var(--vc-weight-bold);letter-spacing:var(--vc-track-engraved);
+  text-transform:uppercase;color:var(--vc-text-muted);text-shadow:var(--vc-engrave)}
+.vc-mono{font-family:var(--vc-mono);font-variant-numeric:tabular-nums}
+.vc-muted{color:var(--vc-text-muted)}
+.vc-faint{color:var(--vc-text-faint)}
+.vc-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ============================================================
+   Valve Console — componentes
+   Só usa tokens. Nenhuma regra aqui depende do tema.
+   ============================================================ */
+
+/* ── Superfície "chapa" partilhada: botões, teclas, addons ── */
+.vc-btn,.vc-key>span,.vc-inputgroup__addon,.vc-kbd{
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--_plate) 88%,#fff 12%),
+    var(--_plate) 55%,
+    color-mix(in srgb,var(--_plate) 88%,#000 12%))}
+
+/* ── RAIL — barra de topo/rodapé da consola ── */
+.vc-rail{display:flex;align-items:center;gap:var(--vc-space-6);padding:var(--vc-space-5) var(--vc-space-8);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--vc-panel) 90%,#fff 10%),var(--vc-panel) 55%,color-mix(in srgb,var(--vc-panel) 88%,#000 12%));
+  border-bottom:2px solid color-mix(in srgb,var(--vc-border) 65%,#000 35%);
+  box-shadow:inset 0 1px 0 var(--vc-sheen-md),0 6px 14px -6px var(--vc-shade-md)}
+.vc-rail--sticky{position:sticky;top:0;z-index:50}
+.vc-rail--bottom{border-bottom:0;border-top:var(--vc-border-w) solid color-mix(in srgb,var(--vc-border) 70%,#000 30%);
+  padding:var(--vc-space-4) var(--vc-space-8);font-size:var(--vc-text-sm);color:var(--vc-text-muted);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--vc-panel) 90%,#000 10%),color-mix(in srgb,var(--vc-panel) 78%,#000 22%));
+  box-shadow:inset 0 2px 4px var(--vc-shade-xs)}
+.vc-rail__spacer{flex:1}
+.vc-brand{display:flex;align-items:center;gap:var(--vc-space-5);min-width:0}
+.vc-brand__mark{width:32px;height:32px;flex-shrink:0;color:var(--vc-rec);filter:drop-shadow(0 1px 1px var(--vc-shade-md))}
+.vc-brand__mark svg{width:100%;height:100%;fill:currentColor}
+.vc-brand__name{font-weight:var(--vc-weight-bold);font-size:var(--vc-text-base);letter-spacing:var(--vc-track-brand);
+  text-transform:uppercase;line-height:var(--vc-leading-tight);text-shadow:var(--vc-engrave)}
+.vc-brand__sub{font-size:var(--vc-text-sm);color:var(--vc-text-muted);line-height:var(--vc-leading-tight)}
+.vc-vsep{width:1px;height:24px;flex-shrink:0;margin:0 var(--vc-space-2);
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--vc-border) 70%,#000 30%) 30% 70%,transparent)}
+.vc-rule{height:0;border:0;border-top:var(--vc-border-w) solid color-mix(in srgb,var(--vc-border) 65%,#000 35%);margin:var(--vc-space-7) 0}
+
+/* ── BUTTON — placa metálica biselada ── */
+.vc-btn{--_plate:var(--vc-primary);--_fg:var(--vc-primary-contrast);
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--vc-space-4);
+  min-height:var(--vc-control-h);padding:0 var(--vc-space-7);
+  border-radius:var(--vc-radius-md);border:var(--vc-border-w) solid var(--vc-shade-lg);
+  color:var(--_fg);font-weight:var(--vc-weight-semibold);font-size:var(--vc-text-md);line-height:var(--vc-leading-tight);
+  cursor:pointer;white-space:nowrap;text-decoration:none;box-shadow:var(--vc-bevel);
+  transition:box-shadow var(--vc-t),opacity var(--vc-t),transform var(--vc-t-press),filter var(--vc-t)}
+.vc-btn:hover{--_plate:var(--vc-primary-hover)}
+.vc-btn:active{box-shadow:var(--vc-bevel-pressed);transform:translateY(1px)}
+.vc-btn:disabled,.vc-btn[aria-disabled="true"]{opacity:.5;cursor:default;pointer-events:none}
+.vc-btn svg{width:16px;height:16px;fill:currentColor}
+.vc-btn--secondary{--_plate:var(--vc-secondary-bg);--_fg:var(--vc-secondary-fg)}
+.vc-btn--secondary:hover{--_plate:var(--vc-secondary-hover);--_fg:var(--vc-text)}
+.vc-btn--danger{--_plate:var(--vc-danger);--_fg:var(--vc-danger-contrast)}
+.vc-btn--danger:hover{--_plate:var(--vc-danger-hover)}
+.vc-btn--ghost,.vc-btn--ghost:hover,.vc-btn--danger-ghost,.vc-btn--danger-ghost:hover,.vc-btn--outline,.vc-btn--outline:hover{background:transparent;transform:none}
+.vc-btn--ghost{border-color:transparent;color:var(--vc-text-muted);box-shadow:none}
+.vc-btn--ghost:hover{background:var(--vc-panel-hover);color:var(--vc-text)}
+.vc-btn--danger-ghost{border-color:transparent;color:var(--vc-danger);box-shadow:none}
+.vc-btn--danger-ghost:hover{background:color-mix(in srgb,var(--vc-danger) 14%,transparent)}
+.vc-btn--ghost:active,.vc-btn--danger-ghost:active{box-shadow:var(--vc-bevel-pressed)}
+.vc-btn--outline{border-color:var(--vc-border);color:var(--vc-text-muted);box-shadow:inset 0 2px 4px var(--vc-shade-sm)}
+.vc-btn--outline:hover{background:var(--vc-highlight-bg);border-color:var(--vc-highlight-border);color:var(--vc-text)}
+.vc-btn--icon{width:var(--vc-control-h);padding:0}
+.vc-btn--sm{min-height:var(--vc-control-h-sm);padding:0 var(--vc-space-5);font-size:var(--vc-text-sm)}
+.vc-btn--sm.vc-btn--icon{width:var(--vc-control-h-sm)}
+.vc-btn--block{width:100%}
+label.vc-btn input[type=file]{display:none}
+
+/* ── KEY — tecla seletora (checkbox/radio); premida = baquelite ── */
+.vc-key{position:relative;display:inline-flex}
+.vc-key input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.vc-key>span{--_plate:var(--vc-panel-hover);
+  display:inline-flex;align-items:center;gap:var(--vc-space-3);padding:7px var(--vc-space-6);border-radius:var(--vc-radius-sm);
+  border:var(--vc-border-w) solid var(--vc-shade-lg);color:var(--vc-text-muted);
+  font-weight:var(--vc-weight-semibold);font-size:var(--vc-text-xs);letter-spacing:var(--vc-track-key);text-transform:uppercase;
+  cursor:pointer;box-shadow:inset 0 1px 0 var(--vc-sheen-md),0 2px 3px var(--vc-shade-sm);
+  transition:color var(--vc-t),box-shadow var(--vc-t)}
+.vc-key>span:hover{color:var(--vc-text)}
+.vc-key input:checked+span{--_plate:color-mix(in srgb,var(--vc-primary) 92%,#000 8%);color:var(--vc-primary-contrast);box-shadow:var(--vc-bevel-pressed)}
+.vc-key input:focus-visible+span{outline:2px solid var(--vc-warn);outline-offset:2px}
+.vc-key input:disabled+span{opacity:.5;cursor:default}
+.vc-keys{display:inline-flex}
+.vc-keys .vc-key+.vc-key>span{border-left:0}
+.vc-keys .vc-key:not(:first-child)>span{border-top-left-radius:0;border-bottom-left-radius:0}
+.vc-keys .vc-key:not(:last-child)>span{border-top-right-radius:0;border-bottom-right-radius:0}
+
+/* ── SWITCH — ranhura funda + cabeça cromada ── */
+.vc-switch{position:relative;display:inline-flex;width:40px;height:24px;flex-shrink:0;cursor:pointer}
+.vc-switch input{position:absolute;opacity:0;width:0;height:0}
+.vc-switch__track{position:absolute;inset:0;border-radius:var(--vc-radius-pill);
+  background:linear-gradient(180deg,var(--vc-slot-hi),var(--vc-slot-lo));border:var(--vc-border-w) solid var(--vc-shade-lg);
+  box-shadow:var(--vc-recess);transition:background var(--vc-t)}
+.vc-switch__track::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--vc-switch-handle) 80%,#fff 20%),var(--vc-switch-handle) 55%,color-mix(in srgb,var(--vc-switch-handle) 72%,#000 28%));
+  border:var(--vc-border-w) solid var(--vc-shade-lg);box-shadow:0 2px 3px var(--vc-shade-md),inset 0 1px 0 var(--vc-sheen-md);
+  transition:transform var(--vc-t)}
+.vc-switch input:checked+.vc-switch__track{background:linear-gradient(180deg,color-mix(in srgb,var(--vc-lamp) 38%,var(--vc-slot-deep)),var(--vc-slot-deep))}
+.vc-switch input:checked+.vc-switch__track::after{transform:translateX(16px)}
+.vc-switch input:focus-visible+.vc-switch__track{outline:2px solid var(--vc-warn);outline-offset:2px}
+.vc-switch input:disabled+.vc-switch__track{opacity:.5}
+
+/* ── FADER — <input type=range class="vc-fader">; --fill em % (console.js sincroniza) ── */
+.vc-fader{-webkit-appearance:none;appearance:none;flex:1;min-width:60px;height:8px;margin:0;border-radius:var(--vc-radius-md);cursor:pointer;
+  background:linear-gradient(to right,var(--vc-lamp) var(--fill,50%),var(--vc-slot-deep) var(--fill,50%));
+  box-shadow:inset 0 2px 4px var(--vc-shade-lg),0 1px 0 var(--vc-sheen-sm)}
+.vc-fader::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:24px;border-radius:var(--vc-radius-sm);
+  background:linear-gradient(var(--vc-chrome-groove),var(--vc-chrome-groove)) center/64% 2px no-repeat,
+             linear-gradient(180deg,var(--vc-chrome-hi),var(--vc-chrome-mid) 50%,var(--vc-chrome-lo));
+  border:var(--vc-border-w) solid var(--vc-shade-lg);box-shadow:0 2px 4px var(--vc-shade-lg),inset 0 1px 0 var(--vc-chrome-hi);
+  transition:transform var(--vc-t)}
+.vc-fader::-moz-range-thumb{width:13px;height:22px;border-radius:var(--vc-radius-sm);
+  background:linear-gradient(var(--vc-chrome-groove),var(--vc-chrome-groove)) center/64% 2px no-repeat,
+             linear-gradient(180deg,var(--vc-chrome-hi),var(--vc-chrome-mid) 50%,var(--vc-chrome-lo));
+  border:var(--vc-border-w) solid var(--vc-shade-lg);box-shadow:0 2px 4px var(--vc-shade-lg)}
+.vc-fader:hover::-webkit-slider-thumb{transform:scale(1.06)}
+.vc-fader:focus-visible{outline-offset:6px}
+.vc-fader:disabled{opacity:.5;cursor:default}
+
+/* ── DIAL — potenciómetro rotativo (role=slider; --value 0..1) ── */
+.vc-dial{--value:.5;--size:56px;position:relative;width:var(--size);height:var(--size);padding:7px;border-radius:50%;
+  cursor:grab;touch-action:none;flex-shrink:0;
+  /* escala: 11 marcas de -135° a +135° */
+  background:conic-gradient(from -136.5deg,transparent 273deg,var(--vc-panel) 0),
+             repeating-conic-gradient(from -136.5deg,var(--vc-text-faint) 0 3deg,transparent 3deg 27deg)}
+.vc-dial__cap{position:relative;display:block;width:100%;height:100%;border-radius:50%;
+  background:radial-gradient(circle at 50% 28%,var(--vc-knob-hi),var(--vc-knob-lo) 78%);
+  border:var(--vc-border-w) solid var(--vc-shade-lg);box-shadow:var(--vc-raise-knob);
+  transform:rotate(calc(-135deg + var(--value) * 270deg));transition:transform var(--vc-t-press)}
+.vc-dial__cap::after{content:'';position:absolute;left:50%;top:4px;width:3px;height:30%;margin-left:-1.5px;border-radius:2px;
+  background:var(--vc-knob-fg);box-shadow:0 0 3px var(--vc-shade-md)}
+.vc-dial:active{cursor:grabbing}
+.vc-dial-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:var(--vc-space-3)}
+
+/* ── INPUT / SELECT — campo rebaixado ── */
+.vc-input{display:block;width:100%;min-height:var(--vc-control-h);padding:var(--vc-space-4) var(--vc-space-6);
+  background:linear-gradient(180deg,var(--vc-slot-hi),var(--vc-slot-lo));color:var(--vc-text);
+  border:var(--vc-border-w) solid var(--vc-shade-lg);border-radius:var(--vc-radius-md);box-shadow:var(--vc-recess);
+  transition:border-color var(--vc-t),box-shadow var(--vc-t)}
+.vc-input::placeholder{color:var(--vc-text-faint)}
+.vc-input:hover{border-color:var(--vc-field-hover)}
+.vc-input:focus{border-color:var(--vc-warn);box-shadow:var(--vc-recess),0 0 0 3px var(--vc-highlight-bg)}
+.vc-input:disabled{opacity:.5}
+textarea.vc-input{min-height:80px;resize:vertical}
+.vc-select{position:relative;display:inline-flex;align-items:center;min-width:0}
+.vc-select select{-webkit-appearance:none;appearance:none;cursor:pointer;padding-right:28px;text-overflow:ellipsis}
+.vc-select select option{background:var(--vc-panel);color:var(--vc-text)}
+.vc-select::after{content:'';position:absolute;right:11px;top:50%;margin-top:-2px;pointer-events:none;
+  border:4px solid transparent;border-top:5px solid var(--vc-text-muted);border-bottom:0}
+.vc-inputgroup{display:inline-flex;align-items:stretch}
+.vc-inputgroup .vc-input{border-radius:var(--vc-radius-md) 0 0 var(--vc-radius-md);font-family:var(--vc-mono);text-align:right}
+.vc-inputgroup__addon{--_plate:var(--vc-panel-hover);display:flex;align-items:center;padding:0 var(--vc-space-5);
+  font-size:var(--vc-text-sm);color:var(--vc-text-muted);
+  border:var(--vc-border-w) solid var(--vc-shade-lg);border-left:0;border-radius:0 var(--vc-radius-md) var(--vc-radius-md) 0}
+.vc-field{display:flex;flex-direction:column;gap:var(--vc-space-3)}
+.vc-field>label,.vc-label{font-size:var(--vc-text-sm);font-weight:var(--vc-weight-semibold);letter-spacing:.08em;text-transform:uppercase;color:var(--vc-text-muted)}
+.vc-field__hint{font-size:var(--vc-text-sm);color:var(--vc-text-faint)}
+.vc-field--error .vc-input{border-color:var(--vc-danger)}
+.vc-field--error .vc-field__hint{color:var(--vc-danger)}
+
+/* ── PANEL — chassis de metal pintado com parafusos ── */
+.vc-panel{position:relative;border-radius:var(--vc-radius-xl);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--vc-panel) 92%,#fff 8%),var(--vc-panel) 45%,color-mix(in srgb,var(--vc-panel) 90%,#000 10%));
+  border:var(--vc-border-w) solid var(--vc-shade-lg);box-shadow:var(--vc-raise)}
+.vc-panel::before,.vc-panel::after{content:'';position:absolute;top:var(--vc-screw);width:var(--vc-screw);height:var(--vc-screw);border-radius:50%;z-index:2;pointer-events:none;
+  background:linear-gradient(45deg,transparent 40%,var(--vc-shade-lg) 41% 59%,transparent 60%),
+             radial-gradient(circle at 35% 30%,var(--vc-screw-hi),var(--vc-screw-mid) 55%,var(--vc-screw-lo));
+  box-shadow:0 1px 2px var(--vc-shade-md),inset 0 -1px 1px var(--vc-shade-sm)}
+.vc-panel::before{left:var(--vc-screw)}
+.vc-panel::after{right:var(--vc-screw)}
+.vc-panel--plain::before,.vc-panel--plain::after{display:none}
+.vc-panel__body{padding:18px var(--vc-space-8)}
+.vc-panel__head{display:flex;align-items:center;justify-content:space-between;gap:var(--vc-space-6);padding:var(--vc-space-6) var(--vc-space-8);
+  border-bottom:var(--vc-border-w) solid color-mix(in srgb,var(--vc-border) 70%,#000 30%)}
+.vc-panel__foot{display:flex;align-items:center;gap:var(--vc-space-6);padding:var(--vc-space-5) var(--vc-space-8);
+  border-top:var(--vc-border-w) solid color-mix(in srgb,var(--vc-border) 70%,#000 30%)}
+.vc-panel__title{display:flex;align-items:center;gap:var(--vc-space-4);margin:0 0 var(--vc-space-7);
+  font-size:var(--vc-text-sm);font-weight:var(--vc-weight-bold);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--vc-text-muted);text-shadow:var(--vc-engrave)}
+.vc-panel__head .vc-panel__title{margin:0}
+.vc-panel__title svg,.vc-panel__title i{color:var(--vc-text-faint)}
+
+/* ── SCREEN — janela escura (canvas, forma de onda, osciloscópio) ── */
+.vc-screen{position:relative;background:linear-gradient(180deg,var(--vc-slot-hi),var(--vc-slot-lo));line-height:0;overflow:hidden}
+.vc-screen::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+  box-shadow:inset 0 0 14px var(--vc-shade-lg),inset 0 0 0 1px var(--vc-shade-md)}
+.vc-screen>canvas,.vc-screen>svg,.vc-screen>img{display:block;width:100%}
+
+/* ── TAG / BADGE ── */
+.vc-tag{display:inline-flex;align-items:center;gap:var(--vc-space-3);padding:3px var(--vc-space-4);border-radius:var(--vc-radius-sm);
+  font-size:var(--vc-text-xs);font-weight:var(--vc-weight-semibold);letter-spacing:.04em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:linear-gradient(180deg,var(--vc-slot-hi),var(--vc-slot-lo));color:var(--vc-knob-fg);
+  border:var(--vc-border-w) solid var(--vc-shade-lg);box-shadow:var(--vc-recess-sm)}
+.vc-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 7px;border-radius:var(--vc-radius-pill);
+  background:linear-gradient(180deg,var(--vc-slot-hi),var(--vc-slot-lo));color:var(--vc-knob-fg);
+  font-size:var(--vc-text-sm);font-weight:var(--vc-weight-semibold);font-variant-numeric:tabular-nums;
+  border:var(--vc-border-w) solid var(--vc-shade-lg);box-shadow:var(--vc-recess-sm)}
+
+/* ── LED — luz piloto ── */
+.vc-led{--_led:var(--vc-led-off);display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0;
+  background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--_led) 55%,#fff 45%),var(--_led) 60%);
+  box-shadow:inset 0 -1px 1px var(--vc-shade-lg),0 0 0 1px var(--vc-shade-md);transition:background var(--vc-t),box-shadow var(--vc-t)}
+.vc-led--on{--_led:var(--vc-success);box-shadow:inset 0 -1px 1px var(--vc-shade-lg),0 0 0 1px var(--vc-shade-md),0 0 6px var(--_led)}
+.vc-led--warn{--_led:var(--vc-lamp);box-shadow:inset 0 -1px 1px var(--vc-shade-lg),0 0 0 1px var(--vc-shade-md),0 0 6px var(--_led)}
+.vc-led--info{--_led:var(--vc-info);box-shadow:inset 0 -1px 1px var(--vc-shade-lg),0 0 0 1px var(--vc-shade-md),0 0 6px var(--_led)}
+.vc-led--rec{--_led:var(--vc-rec);box-shadow:inset 0 -1px 1px var(--vc-shade-lg),0 0 0 1px var(--vc-shade-md),0 0 6px var(--_led)}
+.vc-led--blink{animation:vc-blink 1s infinite}
+@keyframes vc-blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ── READOUT — mostrador âmbar (valores de fader, níveis) ── */
+.vc-readout{display:inline-block;font-family:var(--vc-mono);font-size:var(--vc-text-sm);font-weight:var(--vc-weight-semibold);
+  font-variant-numeric:tabular-nums;min-width:56px;text-align:center;padding:3px var(--vc-space-3);border-radius:var(--vc-radius-sm);
+  background:linear-gradient(180deg,var(--vc-slot-hi),var(--vc-slot-lo));color:var(--vc-lamp);
+  border:var(--vc-border-w) solid var(--vc-shade-lg);box-shadow:var(--vc-recess-sm);text-shadow:0 0 6px var(--vc-lamp-glow)}
+.vc-counter{font-family:var(--vc-mono);font-size:var(--vc-text-xl);font-weight:var(--vc-weight-semibold);letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;color:var(--vc-text);text-shadow:var(--vc-engrave)}
+.vc-caption{font-size:var(--vc-text-2xs);font-weight:var(--vc-weight-semibold);color:var(--vc-text-faint);text-transform:uppercase;letter-spacing:var(--vc-track-engraved)}
+
+/* ── KNOB — botões redondos de transporte em baquelite ── */
+.vc-knob{--_size:44px;--_hi:var(--vc-knob-hi);--_lo:var(--vc-knob-lo);--_fg:var(--vc-knob-fg);
+  display:inline-flex;align-items:center;justify-content:center;width:var(--_size);height:var(--_size);padding:0;border-radius:50%;
+  cursor:pointer;flex-shrink:0;color:var(--_fg);
+  background:radial-gradient(circle at 50% 30%,var(--_hi),var(--_lo) 78%);border:var(--vc-border-w) solid var(--vc-shade-lg);
+  box-shadow:var(--vc-raise-knob);transition:box-shadow var(--vc-t),transform .1s,filter var(--vc-t)}
+.vc-knob svg{width:calc(var(--_size) * .42);height:calc(var(--_size) * .42);fill:currentColor;display:block}
+.vc-knob:hover{filter:brightness(1.15)}
+.vc-knob:active:not(:disabled){transform:scale(.94)}
+.vc-knob:disabled{opacity:.4;cursor:default;pointer-events:none;filter:saturate(.5)}
+.vc-knob--lg{--_size:60px;box-shadow:var(--vc-raise-knob),0 0 0 4px color-mix(in srgb,var(--vc-panel) 80%,#000 20%),0 0 0 5px color-mix(in srgb,var(--vc-border) 70%,#000 30%)}
+.vc-knob--md{--_size:52px}
+.vc-knob--rec{--_hi:var(--vc-rec-hi);--_lo:var(--vc-rec-lo);--_fg:var(--vc-rec-fg)}
+.vc-knob--amber{--_hi:var(--vc-amber-hi);--_lo:var(--vc-amber-lo);--_fg:var(--vc-amber-fg)}
+.vc-knob--active{--_fg:var(--vc-lamp);box-shadow:var(--vc-raise-knob),0 0 0 4px color-mix(in srgb,var(--vc-panel) 80%,#000 20%),0 0 0 5px color-mix(in srgb,var(--vc-border) 70%,#000 30%),0 0 14px var(--vc-lamp-glow)}
+.vc-knob--pulse{animation:vc-pulse 1.4s ease-in-out infinite}
+@keyframes vc-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+.vc-transport{display:flex;align-items:center;justify-content:center;gap:var(--vc-space-7)}
+
+/* ── VU METER — galvanómetro de bobina móvel; --level 0..1 ── */
+.vc-vu{--level:0;--_w:64px;position:relative;width:var(--_w);height:calc(var(--_w) * .55);flex-shrink:0;overflow:hidden;
+  border-radius:var(--_w) var(--_w) 0 0;border:2px solid var(--vc-meter-bezel);border-bottom:0;
+  background:conic-gradient(from 0deg at 50% 100%,transparent 0deg 11deg,var(--vc-meter-red) 13deg 44deg,transparent 46deg),
+             repeating-conic-gradient(from -50deg at 50% 100%,var(--vc-needle-pivot) 0 .8deg,transparent .8deg 10deg) top/100% 72% no-repeat,
+             linear-gradient(180deg,var(--vc-meter-face-hi),var(--vc-meter-face-lo));
+  box-shadow:0 0 0 1px var(--vc-shade-sm),inset 0 2px 4px var(--vc-shade-sm)}
+.vc-vu::before{content:'';position:absolute;inset:28% 12% -40%;border-radius:50% 50% 0 0;background:linear-gradient(180deg,var(--vc-meter-face-hi),var(--vc-meter-face-lo))}
+.vc-vu::after{content:'';position:absolute;left:50%;bottom:1px;width:6px;height:6px;margin-left:-3px;border-radius:50%;
+  background:var(--vc-needle-pivot);box-shadow:0 0 0 1px var(--vc-shade-md)}
+.vc-vu__needle{position:absolute;left:50%;bottom:2px;width:2px;height:85%;margin-left:-1px;border-radius:1px;z-index:1;
+  background:var(--vc-needle);transform-origin:50% 100%;transform:rotate(calc(-42deg + var(--level) * 84deg));
+  box-shadow:0 0 2px var(--vc-shade-lg);transition:transform 80ms linear}
+.vc-vu--sm{--_w:44px}
+.vc-vu--lg{--_w:120px}
+
+/* ── METER — barra de nível horizontal (LED ladder) ── */
+.vc-meter{--level:0;position:relative;height:10px;border-radius:var(--vc-radius-sm);overflow:hidden;
+  background:linear-gradient(180deg,var(--vc-slot-hi),var(--vc-slot-lo));border:var(--vc-border-w) solid var(--vc-shade-lg);box-shadow:var(--vc-recess)}
+.vc-meter::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,var(--vc-success) 0 65%,var(--vc-lamp) 65% 85%,var(--vc-rec) 85%);
+  -webkit-mask:linear-gradient(90deg,#000 calc(var(--level) * 100%),transparent 0),repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px);
+  -webkit-mask-composite:source-in;mask:linear-gradient(90deg,#000 calc(var(--level) * 100%),transparent 0),repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px);
+  mask-composite:intersect}
+
+/* ── MESSAGE — banner inline ── */
+.vc-message{--_sev:var(--vc-info);display:flex;flex-wrap:wrap;align-items:center;gap:var(--vc-space-5);padding:var(--vc-space-5) var(--vc-space-7);
+  border-radius:var(--vc-radius-md);font-weight:var(--vc-weight-medium);
+  background:color-mix(in srgb,var(--_sev) 14%,var(--vc-panel));border:var(--vc-border-w) solid color-mix(in srgb,var(--_sev) 40%,transparent);
+  color:var(--vc-text);box-shadow:inset 0 1px 0 var(--vc-sheen-sm)}
+.vc-message>svg,.vc-message>i{color:var(--_sev);font-size:16px;width:16px;height:16px;fill:currentColor}
+.vc-message__text{flex:1 1 180px}
+.vc-message--success{--_sev:var(--vc-success)}.vc-message--warn{--_sev:var(--vc-warn)}.vc-message--danger{--_sev:var(--vc-danger)}
+
+/* ── TOAST — placa de estado ── */
+.vc-toast{--_sev:var(--vc-info);position:fixed;bottom:56px;right:var(--vc-space-8);z-index:500;display:flex;align-items:center;gap:var(--vc-space-5);
+  max-width:min(360px,calc(100vw - 32px));padding:var(--vc-space-6) var(--vc-space-7);border-radius:var(--vc-radius-md);font-weight:var(--vc-weight-medium);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--_sev) 12%,color-mix(in srgb,var(--vc-panel) 92%,#fff 8%)),color-mix(in srgb,var(--_sev) 10%,var(--vc-panel)));
+  border:var(--vc-border-w) solid color-mix(in srgb,var(--_sev) 45%,var(--vc-shade-md));color:var(--vc-text);box-shadow:var(--vc-overlay);
+  transform:translateY(12px);opacity:0;pointer-events:none;transition:transform .3s var(--vc-ease-out),opacity .2s}
+.vc-toast>svg,.vc-toast>i{color:var(--_sev);width:16px;height:16px;fill:currentColor}
+.vc-toast--on{transform:none;opacity:1}
+.vc-toast--success{--_sev:var(--vc-success)}.vc-toast--warn{--_sev:var(--vc-warn)}.vc-toast--danger{--_sev:var(--vc-danger)}
+
+/* ── DIALOG — usa <dialog class="vc-dialog"> ── */
+.vc-dialog{width:min(420px,calc(100% - 32px));padding:0;color:var(--vc-text);border-radius:var(--vc-radius-xl);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--vc-panel) 92%,#fff 8%),var(--vc-panel) 45%,color-mix(in srgb,var(--vc-panel) 90%,#000 10%));
+  border:var(--vc-border-w) solid var(--vc-shade-lg);box-shadow:var(--vc-overlay)}
+.vc-dialog[open]{animation:vc-pop .2s var(--vc-ease-out)}
+.vc-dialog::backdrop{background:var(--vc-mask)}
+.vc-dialog__head{display:flex;align-items:center;justify-content:space-between;gap:var(--vc-space-4);padding:var(--vc-space-8) var(--vc-space-8) var(--vc-space-2)}
+.vc-dialog__title{margin:0;font-size:15px;font-weight:var(--vc-weight-bold);letter-spacing:.1em;text-transform:uppercase}
+.vc-dialog__body{padding:var(--vc-space-4) var(--vc-space-8) var(--vc-space-8);color:var(--vc-text-muted)}
+.vc-dialog__foot{display:flex;justify-content:flex-end;gap:var(--vc-space-4);padding:0 var(--vc-space-8) var(--vc-space-8)}
+@keyframes vc-pop{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
+
+/* ── PROGRESS ── */
+.vc-progress{--value:0;position:relative;height:10px;border-radius:var(--vc-radius-pill);overflow:hidden;
+  background:linear-gradient(180deg,var(--vc-slot-hi),var(--vc-slot-lo));border:var(--vc-border-w) solid var(--vc-shade-lg);box-shadow:var(--vc-recess)}
+.vc-progress::before{content:'';position:absolute;inset:0 auto 0 0;width:calc(var(--value) * 100%);border-radius:inherit;
+  background:linear-gradient(180deg,var(--vc-progress-hi),var(--vc-progress-mid) 55%,var(--vc-progress-lo));transition:width var(--vc-t)}
+.vc-progress--indeterminate::before{width:40%;animation:vc-indet 1.2s ease-in-out infinite}
+@keyframes vc-indet{0%{left:-40%}100%{left:100%}}
+
+/* ── KBD — tecla de máquina ── */
+.vc-kbd{--_plate:var(--vc-secondary-bg);display:inline-block;font-family:var(--vc-mono);font-size:var(--vc-text-2xs);font-weight:var(--vc-weight-semibold);
+  color:var(--vc-secondary-fg);border:var(--vc-border-w) solid var(--vc-shade-lg);border-bottom-width:3px;border-radius:var(--vc-radius-sm);padding:1px 5px}
+
+/* ── ACCORDION — <details class="vc-accordion"> ── */
+.vc-accordion{overflow:hidden}
+.vc-accordion>summary{display:flex;align-items:center;gap:var(--vc-space-5);padding:14px var(--vc-space-8);cursor:pointer;list-style:none;
+  font-size:var(--vc-text-sm);font-weight:var(--vc-weight-bold);letter-spacing:var(--vc-track-engraved);text-transform:uppercase;color:var(--vc-text-muted);text-shadow:var(--vc-engrave)}
+.vc-accordion>summary::-webkit-details-marker{display:none}
+.vc-accordion>summary::after{content:'';margin-left:auto;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0;transition:transform var(--vc-t)}
+.vc-accordion[open]>summary::after{transform:rotate(180deg)}
+.vc-accordion>summary:hover{background:color-mix(in srgb,var(--vc-panel-hover) 55%,transparent)}
+.vc-accordion__body{border-top:var(--vc-border-w) solid color-mix(in srgb,var(--vc-border) 70%,#000 30%)}
+
+/* ── LIST — linhas de registo ── */
+.vc-list{list-style:none;margin:0;padding:0}
+.vc-list>li{display:flex;align-items:center;gap:var(--vc-space-6);padding:var(--vc-space-4) var(--vc-space-8);font-size:var(--vc-text-md)}
+.vc-list>li+li{border-top:var(--vc-border-w) solid color-mix(in srgb,var(--vc-border) 55%,#000 45%)}
+.vc-list>li:hover{background:color-mix(in srgb,var(--vc-panel-hover) 55%,transparent)}
+
+/* ── LAYOUT ── */
+.vc-container{max-width:1120px;width:100%;margin:0 auto;padding:var(--vc-space-8)}
+.vc-stack{display:flex;flex-direction:column;gap:var(--vc-space-7)}
+.vc-row{display:flex;align-items:center;gap:var(--vc-space-6);flex-wrap:wrap}
+.vc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:var(--vc-space-7)}
+
+@media (max-width:600px){
+  .vc-rail{padding-left:14px;padding-right:14px}
+  .vc-container{padding:14px}
+  .vc-panel__body,.vc-panel__head,.vc-panel__foot,.vc-list>li,.vc-accordion>summary{padding-left:var(--vc-space-7);padding-right:var(--vc-space-7)}
+}

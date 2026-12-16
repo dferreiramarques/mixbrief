@@ -6,226 +6,300 @@
 <title>Mixbrief</title>
 <meta name="description" content="Análise de misturas e masters no browser: o que corrigir na mistura, o tom face a uma referência e o que cada suporte vai exigir.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,600..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>/*__CSS__*/</style>
 </head>
 <body>
-<header class="band shell"><div class="in">
-  <div class="hd">
-    <h1>Mixbrief <small>v__VERSION__</small></h1>
-    <button class="btn icon" id="theme" type="button" aria-label="Alternar tema claro ou escuro" title="Tema claro/escuro">◐</button>
+<header class="vc-rail vc-rail--sticky">
+  <div class="vc-brand">
+    <span class="vc-brand__mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 1 0 0 26 13 13 0 0 0 0-26Zm0 3a10 10 0 0 1 9.4 6.6l-2.9 1A7 7 0 0 0 16 9V6Zm-1.2 12.6L9.6 10.4l8.2 5.2a2 2 0 1 1-3 3ZM6 21h20v3H6z"/></svg></span>
+    <div><div class="vc-brand__name">Mixbrief</div><div class="vc-brand__sub">v__VERSION__ · mistura e master</div></div>
   </div>
-  <p>Analisa a tua mistura ou o teu master, aqui no browser: o que corrigir na mistura, o tom face a uma referência, e o que cassete, CD, streaming e vinil vão exigir do master. Nada sai do teu computador.</p>
-  <div class="ctl">
-    <label class="btn pri file">Mistura ou master <em id="nMix"></em><input type="file" id="fMix" accept=".wav,.flac,.mp3,.aif,.aiff,audio/*"></label>
-    <label class="btn file">Referência <em id="nRef">opcional</em><input type="file" id="fRef" accept=".wav,.flac,.mp3,.aif,.aiff,audio/*"></label>
-    <label class="btn file">Stems <em id="nStems">opcional</em><input type="file" id="fStems" accept=".wav,.flac,.mp3,.aif,.aiff,audio/*" multiple></label>
-    <button class="btn" id="clearRef" type="button" hidden>Tirar referência</button>
-  </div>
-  <div class="ctl">
-    <fieldset class="seg"><legend>Este ficheiro é</legend>
-      <label><input type="radio" name="stage" value="mix" checked>Mistura sem master</label>
-      <label><input type="radio" name="stage" value="master">Master</label>
-    </fieldset>
-    <label>Família<select id="family"><option value="pop-rock">Pop e rock</option><option value="electronica">Eletrónica e hip-hop</option><option value="acustico">Acústico e jazz</option></select></label>
-    <label>Perfil estético<select id="profile"><option value="neutro">Neutro</option><option value="kraut">Krautrock / indie orgânico</option><option value="rock">Rock moderno</option><option value="raw">Garage / lo-fi</option></select></label>
-  </div>
-  <p id="status" role="status" aria-live="polite">A mostrar um exemplo sintético. Carrega um WAV para analisar o teu.</p>
-  <div class="tabs" role="tablist" aria-label="Secções">
-    <button class="tab" role="tab" data-v="resumo" id="t-resumo">Resumo</button>
-    <button class="tab" role="tab" data-v="tonal" id="t-tonal">Tom</button>
-    <button class="tab" role="tab" data-v="tempo" id="t-tempo">No tempo</button>
-    <button class="tab" role="tab" data-v="stems" id="t-stems">Stems</button>
-    <button class="tab" role="tab" data-v="suportes" id="t-suportes">Suportes</button>
-    <button class="tab" role="tab" data-v="relatorio" id="t-relatorio">Relatório</button>
-  </div>
-</div></header>
+  <span class="vc-rail__spacer"></span>
+  <button class="vc-btn vc-btn--ghost vc-btn--icon" id="theme" type="button" aria-label="Alternar tema claro ou escuro" title="Tema claro/escuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18V3Zm0-1a10 10 0 1 1 0 20 10 10 0 0 1 0-20Z"/></svg></button>
+</header>
 
-<main>
+<main class="vc-container vc-stack">
+<section class="vc-panel" aria-label="Ficheiros e contexto">
+  <div class="vc-panel__body vc-stack">
+    <p class="mb-lede">Analisa a tua mistura ou o teu master, aqui no browser: o que corrigir na mistura, o tom face a uma referência, e o que cassete, CD, streaming e vinil vão exigir do master. Nada sai do teu computador.</p>
+    <div class="vc-row">
+      <label class="vc-btn file">Mistura ou master <em id="nMix"></em><input type="file" id="fMix" accept=".wav,.flac,.mp3,.aif,.aiff,audio/*"></label>
+      <label class="vc-btn vc-btn--secondary file">Referência <em id="nRef">opcional</em><input type="file" id="fRef" accept=".wav,.flac,.mp3,.aif,.aiff,audio/*"></label>
+      <label class="vc-btn vc-btn--secondary file">Stems <em id="nStems">opcional</em><input type="file" id="fStems" accept=".wav,.flac,.mp3,.aif,.aiff,audio/*" multiple></label>
+      <button class="vc-btn vc-btn--danger-ghost" id="clearRef" type="button" hidden>Tirar referência</button>
+    </div>
+    <div class="vc-row mb-ctl">
+      <fieldset class="vc-field"><legend class="vc-label">Este ficheiro é</legend>
+        <div class="vc-keys">
+          <label class="vc-key"><input type="radio" name="stage" value="mix" checked><span>Mistura sem master</span></label>
+          <label class="vc-key"><input type="radio" name="stage" value="master"><span>Master</span></label>
+        </div>
+      </fieldset>
+      <div class="vc-field"><label for="family">Família</label><span class="vc-select"><select class="vc-input" id="family"><option value="pop-rock">Pop e rock</option><option value="electronica">Eletrónica e hip-hop</option><option value="acustico">Acústico e jazz</option></select></span></div>
+      <div class="vc-field"><label for="profile">Perfil estético</label><span class="vc-select"><select class="vc-input" id="profile"><option value="neutro">Neutro</option><option value="kraut">Krautrock / indie orgânico</option><option value="rock">Rock moderno</option><option value="raw">Garage / lo-fi</option></select></span></div>
+    </div>
+  </div>
+  <div class="vc-panel__foot"><p id="status" class="mb-status" role="status" aria-live="polite">A mostrar um exemplo sintético. Carrega um WAV para analisar o teu.</p></div>
+</section>
+
+<nav class="mb-tabs" role="tablist" aria-label="Secções">
+  <button class="vc-btn vc-btn--secondary tab" role="tab" data-v="resumo" id="t-resumo">Resumo</button>
+  <button class="vc-btn vc-btn--secondary tab" role="tab" data-v="tonal" id="t-tonal">Tom</button>
+  <button class="vc-btn vc-btn--secondary tab" role="tab" data-v="tempo" id="t-tempo">No tempo</button>
+  <button class="vc-btn vc-btn--secondary tab" role="tab" data-v="stems" id="t-stems">Stems</button>
+  <button class="vc-btn vc-btn--secondary tab" role="tab" data-v="suportes" id="t-suportes">Suportes</button>
+  <button class="vc-btn vc-btn--secondary tab" role="tab" data-v="relatorio" id="t-relatorio">Relatório</button>
+</nav>
+
 <!-- RESUMO -->
-<section class="view band" data-v="resumo" role="tabpanel" aria-labelledby="t-resumo"><div class="in">
-  <div class="top">
-    <div>
-      <h2 id="resumoH">Prioridades</h2>
+<section class="view vc-stack" data-v="resumo" role="tabpanel" aria-labelledby="t-resumo">
+  <div class="mb-split">
+    <div class="vc-panel">
+      <div class="vc-panel__head"><h2 class="vc-panel__title" id="resumoH">Prioridades</h2></div>
       <ul class="sug" id="resumoSug"></ul>
     </div>
-    <div>
-      <h2>Medições</h2>
+    <div class="vc-panel">
+      <div class="vc-panel__head"><h2 class="vc-panel__title">Medições</h2></div>
       <div class="figs" id="resumoFigs"></div>
     </div>
   </div>
-  <h3>Por suporte</h3>
-  <div class="chips" id="resumoMedia"></div>
-  <p class="cap" id="resumoMediaCap"></p>
-</div></section>
-
-<!-- TOM -->
-<section class="view band" data-v="tonal" role="tabpanel" aria-labelledby="t-tonal" hidden><div class="in">
-  <div class="top">
-    <div>
-      <h2>Espectro</h2>
-      <div class="fig" id="tSpecBox"><svg id="tSpec" role="img" aria-label="Espectro médio face à curva de referência"></svg></div>
-      <p class="cap" id="tSpecCap"></p>
-    </div>
-    <div>
-      <h2>Por banda</h2>
-      <div class="fig short" id="tRangeBox"><svg id="tRange" role="img" aria-label="Desvio por banda face ao alvo, com a tolerância"></svg></div>
-      <div class="legend"><span><i style="background:var(--green)"></i>Dentro</span><span><i style="background:var(--amb)"></i>Excesso</span><span><i style="background:var(--blue)"></i>Falta</span></div>
-      <div class="row" style="margin-top:14px"><label>Tolerância<select id="tolerance"><option value="1.5">±1,5 dB · rigoroso</option><option value="3" selected>±3 dB · equilibrado</option><option value="4.5">±4,5 dB · flexível</option></select></label></div>
+  <div class="vc-panel">
+    <div class="vc-panel__head"><h2 class="vc-panel__title">Por suporte</h2></div>
+    <div class="vc-panel__body">
+      <div class="vc-row" id="resumoMedia"></div>
+      <p class="cap" id="resumoMediaCap"></p>
     </div>
   </div>
-  <div class="scroll" id="tTable"></div>
-  <p class="cap">Densidade média de potência por Hz, normalizada pela energia total de cada ficheiro: compara o equilíbrio, não o volume. Sem referência, o alvo é um modelo inclinado da família escolhida com os ajustes do perfil estético. Não é uma curva ideal universal nem uma implementação da ISO 226.</p>
+</section>
 
-  <h2 style="margin-top:40px">Preset para o ZL Equalizer 2</h2>
-  <div class="cols">
-    <div>
-      <div class="row">
-        <label>Tipo<select id="zlMode"><option value="dynamic">Dinâmico · análise fina</option><option value="static">Estático · balanço médio</option></select></label>
-        <label>Persistência mínima<input type="number" id="finePersistence" min="0.5" max="2" step="0.25" value="0.75"> s</label>
-        <label><input type="checkbox" id="zlBoosts">Pequenos reforços (estático)</label>
+<!-- TOM -->
+<section class="view vc-stack" data-v="tonal" role="tabpanel" aria-labelledby="t-tonal" hidden>
+  <div class="mb-split">
+    <div class="vc-panel">
+      <div class="vc-panel__head"><h2 class="vc-panel__title">Espectro</h2></div>
+      <div class="vc-panel__body">
+        <div class="fig vc-screen" id="tSpecBox"><svg id="tSpec" role="img" aria-label="Espectro médio face à curva de referência"></svg></div>
+        <p class="cap" id="tSpecCap"></p>
       </div>
-      <div class="scroll" id="zlPreview"></div>
-      <p class="note" id="zlInfo"></p>
-      <div class="ab"><button class="btn" id="zlExport" type="button">Exportar preset ZL EQ2</button></div>
     </div>
-    <div>
-      <details open><summary>Como carregar no ZL Equalizer 2</summary>
-        <ol>
+    <div class="vc-panel">
+      <div class="vc-panel__head"><h2 class="vc-panel__title">Por banda</h2></div>
+      <div class="vc-panel__body vc-stack">
+        <div class="fig short vc-screen" id="tRangeBox"><svg id="tRange" role="img" aria-label="Desvio por banda face ao alvo, com a tolerância"></svg></div>
+        <div class="legend"><span><i class="vc-led vc-led--on"></i>Dentro</span><span><i class="vc-led vc-led--warn"></i>Excesso</span><span><i class="vc-led vc-led--info"></i>Falta</span></div>
+        <div class="vc-field"><label for="tolerance">Tolerância</label><span class="vc-select"><select class="vc-input" id="tolerance"><option value="1.5">±1,5 dB · rigoroso</option><option value="3" selected>±3 dB · equilibrado</option><option value="4.5">±4,5 dB · flexível</option></select></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="vc-panel">
+    <div class="vc-panel__head"><h2 class="vc-panel__title">Bandas face ao alvo</h2></div>
+    <div class="vc-panel__body">
+      <div class="scroll" id="tTable"></div>
+      <p class="cap">Densidade média de potência por Hz, normalizada pela energia total de cada ficheiro: compara o equilíbrio, não o volume. Sem referência, o alvo é um modelo inclinado da família escolhida com os ajustes do perfil estético. Não é uma curva ideal universal nem uma implementação da ISO 226.</p>
+    </div>
+  </div>
+  <div class="vc-panel">
+    <div class="vc-panel__head"><h2 class="vc-panel__title">Preset para o ZL Equalizer 2</h2></div>
+    <div class="vc-panel__body mb-cols">
+      <div class="vc-stack">
+        <div class="vc-row mb-ctl">
+          <div class="vc-field"><label for="zlMode">Tipo</label><span class="vc-select"><select class="vc-input" id="zlMode"><option value="dynamic">Dinâmico · análise fina</option><option value="static">Estático · balanço médio</option></select></span></div>
+          <div class="vc-field"><label for="finePersistence">Persistência mínima</label><span class="vc-inputgroup"><input class="vc-input" type="number" id="finePersistence" min="0.5" max="2" step="0.25" value="0.75"><span class="vc-inputgroup__addon">s</span></span></div>
+          <label class="mb-sw"><span class="vc-switch"><input type="checkbox" id="zlBoosts"><span class="vc-switch__track"></span></span>Pequenos reforços (estático)</label>
+        </div>
+        <div class="scroll" id="zlPreview"></div>
+        <p class="note" id="zlInfo"></p>
+        <div class="vc-row"><button class="vc-btn" id="zlExport" type="button">Exportar preset ZL EQ2</button></div>
+      </div>
+      <div>
+        <h3 class="vc-label">Como carregar no ZL Equalizer 2</h3>
+        <ol class="mb-steps">
           <li>Exporta o preset.</li>
           <li>No ZL Equalizer 2, abre o gestor de presets e usa o ícone de pasta para revelar a pasta.</li>
           <li>Cria um grupo «Mixbrief» e copia o JSON para lá.</li>
           <li>Fecha e reabre o painel de presets e escolhe o preset. Usa o gestor do ZL, não o importador do DAW.</li>
         </ol>
         <p class="note">Formato nativo da versão 1.4.1. Substitui as 24 bandas: usa uma instância nova. O ZL reage ao sinal, não aos tempos detetados. Confirma o threshold ao mesmo ganho de entrada e compara em bypass ao mesmo volume.</p>
-      </details>
-    </div>
-  </div>
-</div></section>
-
-<!-- NO TEMPO -->
-<section class="view band" data-v="tempo" role="tabpanel" aria-labelledby="t-tempo" hidden><div class="in">
-  <h2>Ao longo da música</h2>
-  <div class="figs grid" id="tempoFigs"></div>
-  <p class="cap" id="tempoReading"></p>
-  <details><summary>Critérios</summary>
-    <div class="row">
-      <label>Margem pretendida<input type="number" id="headroomTarget" min="0" max="24" step="0.5" value="6"> dB</label>
-      <label>Crest baixo abaixo de<input type="number" id="crestLow" min="1" max="18" step="0.5" value="6"> dB</label>
-      <label>Transientes a partir de<input type="number" id="crestHigh" min="2" max="24" step="0.5" value="12"> dB</label>
-    </div>
-    <div class="row">
-      <label>Contraste de nível<input type="number" id="contrastLevel" min="1" max="18" step="0.5" value="3"> dB</label>
-      <label>Contraste tonal<input type="number" id="contrastTone" min="1" max="18" step="0.5" value="4"> dB</label>
-      <label>Mudança de crest<input type="number" id="contrastCrest" min="1" max="18" step="0.5" value="3"> dB</label>
-    </div>
-    <p class="note">Critérios de leitura ajustáveis, não padrões de qualidade. Ficam guardados neste browser.</p>
-  </details>
-  <h3>Mapa tonal por blocos de 10 s</h3>
-  <div class="legend"><span><i class="c-high"></i>Possível excesso</span><span><i class="c-low"></i>Possível falta</span><span><i class="c-ok"></i>Dentro</span><span><i class="c-na"></i>Sem avaliação</span><span>Números: desvio em dB face ao alvo, não ganhos de EQ.</span></div>
-  <div class="scroll" id="matrix"></div>
-  <div id="blockDetail"></div>
-  <h3>Excessos persistentes</h3>
-  <p class="cap" id="fineCap"></p>
-  <div class="scroll" id="fineEvents"></div>
-</div></section>
-
-<!-- STEMS -->
-<section class="view band" data-v="stems" role="tabpanel" aria-labelledby="t-stems" hidden><div class="in">
-  <h2>Stems</h2>
-  <p class="cap">Opcional. Exporta os stems alinhados desde 00:00, com a mesma duração e sem o limiter do master. A energia de cada stem não prova causalidade: buses partilhados e fase podem mudar a soma.</p>
-  <div class="scroll" id="stemTable"></div>
-  <h3>Experiências por instrumento</h3>
-  <ul class="sug" id="stemSug"></ul>
-</div></section>
-
-<!-- SUPORTES -->
-<section class="view band" data-v="suportes" role="tabpanel" aria-labelledby="t-suportes" hidden><div class="in">
-  <div class="subtabs" role="tablist" aria-label="Suporte">
-    <button class="btn" role="tab" data-m="cassete">Cassete</button>
-    <button class="btn" role="tab" data-m="cd">CD</button>
-    <button class="btn" role="tab" data-m="mp3">Streaming e MP3</button>
-    <button class="btn" role="tab" data-m="vinil">Vinil</button>
-  </div>
-  <div class="row mctl" data-m="cassete">
-    <label>Tipo de fita<select id="tape"><option value="I">Type I (normal)</option><option value="II" selected>Type II (crómio)</option><option value="IV">Type IV (metal)</option></select></label>
-    <label>Tom de 1 kHz a 0 VU<input type="number" id="vu" value="-10" step="1" min="-24" max="0"> dBFS</label>
-  </div>
-  <div class="row mctl" data-m="cd"><span class="note" style="margin:0">Red Book: 44,1 kHz, 16-bit, até 79:57 por disco. Em CD não há normalização: o nível que entregas é o que se ouve.</span></div>
-  <div class="row mctl" data-m="mp3">
-    <label>Plataforma<select id="plat"><option value="-14">Spotify, YouTube, Tidal, Amazon (−14 LUFS)</option><option value="-15">Deezer (−15 LUFS)</option><option value="-16">Apple Music (−16 LUFS)</option></select></label>
-  </div>
-  <div class="row mctl" data-m="vinil">
-    <label>Formato<select id="vfmt"><option value="12_33">12" a 33⅓ rpm</option><option value="12_45">12" a 45 rpm</option><option value="7_45">7" a 45 rpm</option></select></label>
-    <label>Este ficheiro é<select id="vscope"><option value="album">o disco inteiro (2 lados)</option><option value="side">um lado</option><option value="track" selected>uma faixa</option></select></label>
-  </div>
-  <p class="note" id="projNote"></p>
-  <div class="top">
-    <div>
-      <h2 id="mSpecH">Espectro</h2>
-      <div class="fig" id="mSpecBox"><svg id="mSpec" role="img" aria-label="Espectro médio com as zonas de risco do suporte"></svg></div>
-      <p class="cap">Linha azul: médio (L+R); pontilhado: lateral (L−R). Tracejado: curva de referência com ±4 dB a sombreado. Zonas coloridas: o que o suporte não aceita bem.</p>
-      <div class="bands" id="mBands"></div>
-    </div>
-    <div class="figs" id="mFigs"></div>
-  </div>
-  <h2 id="mTlH" style="margin-top:36px">Ao longo do tempo</h2>
-  <div class="tl" id="mTlBox"><svg id="mTl" role="img" aria-label="Medição ao longo do tempo face ao limite do suporte"></svg></div>
-  <p class="cap" id="mTlCap"></p>
-  <div class="cols" style="margin-top:36px">
-    <div>
-      <h2 id="mSugH">O que mudar</h2>
-      <ul class="sug" id="mSug"></ul>
-    </div>
-    <div>
-      <h2>Cadeia no DAW</h2>
-      <ol class="chain" id="mChain"></ol>
-      <h2 style="margin-top:32px" id="procH">Versão para o suporte</h2>
-      <div class="panel" id="procPanel">
-        <div class="row"><label><input type="checkbox" id="o_hpf">High-pass</label><label><input type="number" id="o_hpfF" step="1"> Hz</label></div>
-        <div class="row"><label><input type="checkbox" id="o_mono">Graves em mono abaixo de</label><label><input type="number" id="o_monoF" step="5"> Hz</label></div>
-        <div class="row"><label><input type="checkbox" id="o_lpf">Low-pass</label><label><input type="number" id="o_lpfF" step="100"> Hz</label></div>
-        <div class="row"><label><input type="checkbox" id="o_shelf">Shelf a 8 kHz</label><label><input type="number" id="o_shelfG" step="0.5" max="0"> dB</label></div>
-        <div class="row"><label>Alvo <input type="number" id="o_tgt" step="0.5"> LUFS</label><label>Teto <input type="number" id="o_ceil" step="0.5"> dBTP</label></div>
-        <div class="ab">
-          <button class="btn" id="mk" type="button">Gerar versão</button>
-          <button class="btn" id="pa" type="button">Ouvir original</button>
-          <button class="btn" id="pb" type="button" disabled>Ouvir processado</button>
-          <button class="btn" id="ps" type="button">Parar</button>
-          <span id="ptime" class="note" style="margin:0;align-self:center"></span>
-        </div>
-        <p class="note" id="procinfo">Os valores vêm das sugestões. Ajusta, gera e compara A/B.</p>
-        <div class="ab"><button class="btn" id="exp" type="button">Exportar</button></div>
-        <p class="note" id="exphint"></p>
       </div>
     </div>
   </div>
-</div></section>
+</section>
+
+<!-- NO TEMPO -->
+<section class="view vc-stack" data-v="tempo" role="tabpanel" aria-labelledby="t-tempo" hidden>
+  <div class="vc-panel">
+    <div class="vc-panel__head"><h2 class="vc-panel__title">Ao longo da música</h2></div>
+    <div class="figs grid" id="tempoFigs"></div>
+    <div class="vc-panel__body"><p class="cap" id="tempoReading" style="margin:0"></p></div>
+    <details class="vc-accordion"><summary>Critérios</summary>
+      <div class="vc-accordion__body vc-panel__body vc-stack">
+        <div class="vc-row mb-ctl">
+          <div class="vc-field"><label for="headroomTarget">Margem pretendida</label><span class="vc-inputgroup"><input class="vc-input" type="number" id="headroomTarget" min="0" max="24" step="0.5" value="6"><span class="vc-inputgroup__addon">dB</span></span></div>
+          <div class="vc-field"><label for="crestLow">Crest baixo abaixo de</label><span class="vc-inputgroup"><input class="vc-input" type="number" id="crestLow" min="1" max="18" step="0.5" value="6"><span class="vc-inputgroup__addon">dB</span></span></div>
+          <div class="vc-field"><label for="crestHigh">Transientes a partir de</label><span class="vc-inputgroup"><input class="vc-input" type="number" id="crestHigh" min="2" max="24" step="0.5" value="12"><span class="vc-inputgroup__addon">dB</span></span></div>
+        </div>
+        <div class="vc-row mb-ctl">
+          <div class="vc-field"><label for="contrastLevel">Contraste de nível</label><span class="vc-inputgroup"><input class="vc-input" type="number" id="contrastLevel" min="1" max="18" step="0.5" value="3"><span class="vc-inputgroup__addon">dB</span></span></div>
+          <div class="vc-field"><label for="contrastTone">Contraste tonal</label><span class="vc-inputgroup"><input class="vc-input" type="number" id="contrastTone" min="1" max="18" step="0.5" value="4"><span class="vc-inputgroup__addon">dB</span></span></div>
+          <div class="vc-field"><label for="contrastCrest">Mudança de crest</label><span class="vc-inputgroup"><input class="vc-input" type="number" id="contrastCrest" min="1" max="18" step="0.5" value="3"><span class="vc-inputgroup__addon">dB</span></span></div>
+        </div>
+        <p class="note" style="margin:0">Critérios de leitura ajustáveis, não padrões de qualidade. Ficam guardados neste browser.</p>
+      </div>
+    </details>
+  </div>
+  <div class="vc-panel">
+    <div class="vc-panel__head"><h2 class="vc-panel__title">Mapa tonal por blocos de 10 s</h2></div>
+    <div class="vc-panel__body vc-stack">
+      <div class="legend"><span><i class="c-high"></i>Possível excesso</span><span><i class="c-low"></i>Possível falta</span><span><i class="c-ok"></i>Dentro</span><span><i class="c-na"></i>Sem avaliação</span><span>Números: desvio em dB face ao alvo, não ganhos de EQ.</span></div>
+      <div class="scroll" id="matrix"></div>
+      <div id="blockDetail"></div>
+    </div>
+  </div>
+  <div class="vc-panel">
+    <div class="vc-panel__head"><h2 class="vc-panel__title">Excessos persistentes</h2></div>
+    <div class="vc-panel__body">
+      <p class="cap" id="fineCap" style="margin-top:0"></p>
+      <div class="scroll" id="fineEvents"></div>
+    </div>
+  </div>
+</section>
+
+<!-- STEMS -->
+<section class="view vc-stack" data-v="stems" role="tabpanel" aria-labelledby="t-stems" hidden>
+  <div class="vc-panel">
+    <div class="vc-panel__head"><h2 class="vc-panel__title">Stems</h2></div>
+    <div class="vc-panel__body">
+      <p class="cap" style="margin-top:0">Opcional. Exporta os stems alinhados desde 00:00, com a mesma duração e sem o limiter do master. A energia de cada stem não prova causalidade: buses partilhados e fase podem mudar a soma.</p>
+      <div class="scroll" id="stemTable"></div>
+    </div>
+  </div>
+  <div class="vc-panel">
+    <div class="vc-panel__head"><h2 class="vc-panel__title">Experiências por instrumento</h2></div>
+    <ul class="sug" id="stemSug"></ul>
+  </div>
+</section>
+
+<!-- SUPORTES -->
+<section class="view vc-stack" data-v="suportes" role="tabpanel" aria-labelledby="t-suportes" hidden>
+  <div class="vc-panel">
+    <div class="vc-panel__body vc-stack">
+      <div class="subtabs" role="tablist" aria-label="Suporte">
+        <button class="vc-btn vc-btn--secondary vc-btn--sm" role="tab" data-m="cassete">Cassete</button>
+        <button class="vc-btn vc-btn--secondary vc-btn--sm" role="tab" data-m="cd">CD</button>
+        <button class="vc-btn vc-btn--secondary vc-btn--sm" role="tab" data-m="mp3">Streaming e MP3</button>
+        <button class="vc-btn vc-btn--secondary vc-btn--sm" role="tab" data-m="vinil">Vinil</button>
+      </div>
+      <div class="vc-row mb-ctl mctl" data-m="cassete">
+        <div class="vc-field"><label for="tape">Tipo de fita</label><span class="vc-select"><select class="vc-input" id="tape"><option value="I">Type I (normal)</option><option value="II" selected>Type II (crómio)</option><option value="IV">Type IV (metal)</option></select></span></div>
+        <div class="vc-field"><label for="vu">Tom de 1 kHz a 0 VU</label><span class="vc-inputgroup"><input class="vc-input" type="number" id="vu" value="-10" step="1" min="-24" max="0"><span class="vc-inputgroup__addon">dBFS</span></span></div>
+      </div>
+      <div class="vc-row mctl" data-m="cd"><p class="note" style="margin:0">Red Book: 44,1 kHz, 16-bit, até 79:57 por disco. Em CD não há normalização: o nível que entregas é o que se ouve.</p></div>
+      <div class="vc-row mb-ctl mctl" data-m="mp3">
+        <div class="vc-field"><label for="plat">Plataforma</label><span class="vc-select"><select class="vc-input" id="plat"><option value="-14">Spotify, YouTube, Tidal, Amazon (−14 LUFS)</option><option value="-15">Deezer (−15 LUFS)</option><option value="-16">Apple Music (−16 LUFS)</option></select></span></div>
+      </div>
+      <div class="vc-row mb-ctl mctl" data-m="vinil">
+        <div class="vc-field"><label for="vfmt">Formato</label><span class="vc-select"><select class="vc-input" id="vfmt"><option value="12_33">12" a 33⅓ rpm</option><option value="12_45">12" a 45 rpm</option><option value="7_45">7" a 45 rpm</option></select></span></div>
+        <div class="vc-field"><label for="vscope">Este ficheiro é</label><span class="vc-select"><select class="vc-input" id="vscope"><option value="album">o disco inteiro (2 lados)</option><option value="side">um lado</option><option value="track" selected>uma faixa</option></select></span></div>
+      </div>
+      <p class="vc-message" id="projNote"></p>
+    </div>
+  </div>
+  <div class="mb-split">
+    <div class="vc-panel">
+      <div class="vc-panel__head"><h2 class="vc-panel__title" id="mSpecH">Espectro</h2></div>
+      <div class="vc-panel__body">
+        <div class="fig vc-screen" id="mSpecBox"><svg id="mSpec" role="img" aria-label="Espectro médio com as zonas de risco do suporte"></svg></div>
+        <p class="cap">Linha azul: médio (L+R); pontilhado: lateral (L−R). Tracejado: curva de referência com ±4 dB a sombreado. Zonas coloridas: o que o suporte não aceita bem.</p>
+        <div class="bands" id="mBands"></div>
+      </div>
+    </div>
+    <div class="vc-panel">
+      <div class="vc-panel__head"><h2 class="vc-panel__title">Medições</h2></div>
+      <div class="figs" id="mFigs"></div>
+    </div>
+  </div>
+  <div class="vc-panel">
+    <div class="vc-panel__head"><h2 class="vc-panel__title" id="mTlH">Ao longo do tempo</h2></div>
+    <div class="vc-panel__body">
+      <div class="tl vc-screen" id="mTlBox"><svg id="mTl" role="img" aria-label="Medição ao longo do tempo face ao limite do suporte"></svg></div>
+      <p class="cap" id="mTlCap"></p>
+    </div>
+  </div>
+  <div class="mb-cols">
+    <div class="vc-panel">
+      <div class="vc-panel__head"><h2 class="vc-panel__title" id="mSugH">O que mudar</h2></div>
+      <ul class="sug" id="mSug"></ul>
+    </div>
+    <div class="vc-stack">
+      <div class="vc-panel">
+        <div class="vc-panel__head"><h2 class="vc-panel__title">Cadeia no DAW</h2></div>
+        <ol class="chain" id="mChain"></ol>
+      </div>
+      <div class="vc-panel" id="procPanel">
+        <div class="vc-panel__head"><h2 class="vc-panel__title" id="procH">Versão para o suporte</h2></div>
+        <div class="vc-panel__body vc-stack">
+          <div class="mb-proc">
+            <label class="mb-sw"><span class="vc-switch"><input type="checkbox" id="o_hpf"><span class="vc-switch__track"></span></span>High-pass</label>
+            <span class="vc-inputgroup"><input class="vc-input" type="number" id="o_hpfF" step="1" aria-label="Frequência do high-pass"><span class="vc-inputgroup__addon">Hz</span></span>
+            <label class="mb-sw"><span class="vc-switch"><input type="checkbox" id="o_mono"><span class="vc-switch__track"></span></span>Graves em mono abaixo de</label>
+            <span class="vc-inputgroup"><input class="vc-input" type="number" id="o_monoF" step="5" aria-label="Frequência do mono"><span class="vc-inputgroup__addon">Hz</span></span>
+            <label class="mb-sw"><span class="vc-switch"><input type="checkbox" id="o_lpf"><span class="vc-switch__track"></span></span>Low-pass</label>
+            <span class="vc-inputgroup"><input class="vc-input" type="number" id="o_lpfF" step="100" aria-label="Frequência do low-pass"><span class="vc-inputgroup__addon">Hz</span></span>
+            <label class="mb-sw"><span class="vc-switch"><input type="checkbox" id="o_shelf"><span class="vc-switch__track"></span></span>Shelf a 8 kHz</label>
+            <span class="vc-inputgroup"><input class="vc-input" type="number" id="o_shelfG" step="0.5" max="0" aria-label="Ganho do shelf"><span class="vc-inputgroup__addon">dB</span></span>
+            <label class="vc-label" for="o_tgt">Alvo</label>
+            <span class="vc-inputgroup"><input class="vc-input" type="number" id="o_tgt" step="0.5"><span class="vc-inputgroup__addon">LUFS</span></span>
+            <label class="vc-label" for="o_ceil">Teto</label>
+            <span class="vc-inputgroup"><input class="vc-input" type="number" id="o_ceil" step="0.5"><span class="vc-inputgroup__addon">dBTP</span></span>
+          </div>
+          <div class="vc-row">
+            <button class="vc-btn" id="mk" type="button">Gerar versão</button>
+            <div class="vc-transport">
+              <button class="vc-knob" id="pa" type="button" aria-label="Ouvir original" title="Ouvir original">A</button>
+              <button class="vc-knob" id="pb" type="button" aria-label="Ouvir processado" title="Ouvir processado" disabled>B</button>
+              <button class="vc-knob" id="ps" type="button" aria-label="Parar" title="Parar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>
+            </div>
+            <span id="ptime" class="vc-readout"></span>
+          </div>
+          <p class="note" id="procinfo" style="margin:0">Os valores vêm das sugestões. Ajusta, gera e compara A/B.</p>
+        </div>
+        <div class="vc-panel__foot"><button class="vc-btn vc-btn--secondary" id="exp" type="button">Exportar</button><span class="note" id="exphint" style="margin:0"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- RELATÓRIO -->
-<section class="view band" data-v="relatorio" role="tabpanel" aria-labelledby="t-relatorio" hidden><div class="in">
-  <h2>Relatório</h2>
-  <p class="cap">Junta o diagnóstico da mistura, o tom, as transições, os stems e as exigências dos quatro suportes. O JSON segue o formato <code>mixbrief-report/1</code>.</p>
-  <div class="ab" style="margin:16px 0">
-    <button class="btn" id="repCopy" type="button">Copiar texto</button>
-    <button class="btn" id="repJson" type="button">Exportar JSON</button>
-    <button class="btn" id="repPdf" type="button">Exportar PDF</button>
+<section class="view vc-stack" data-v="relatorio" role="tabpanel" aria-labelledby="t-relatorio" hidden>
+  <div class="vc-panel">
+    <div class="vc-panel__head"><h2 class="vc-panel__title">Relatório</h2>
+      <div class="vc-row">
+        <button class="vc-btn vc-btn--secondary vc-btn--sm" id="repCopy" type="button">Copiar texto</button>
+        <button class="vc-btn vc-btn--secondary vc-btn--sm" id="repJson" type="button">Exportar JSON</button>
+        <button class="vc-btn vc-btn--sm" id="repPdf" type="button">Exportar PDF</button>
+      </div>
+    </div>
+    <div class="vc-panel__body vc-stack">
+      <p class="cap" style="margin:0">Junta o diagnóstico da mistura, o tom, as transições, os stems e as exigências dos quatro suportes. O JSON segue o formato <code>mixbrief-report/1</code>.</p>
+      <pre class="report" id="repText"></pre>
+    </div>
   </div>
-  <pre class="report" id="repText"></pre>
-</div></section>
+</section>
 
-<section class="band" style="padding-top:0"><div class="in">
-  <details><summary>Como a app calcula</summary>
+<details class="vc-panel vc-panel--plain vc-accordion"><summary>Como a app calcula</summary>
+  <div class="vc-accordion__body vc-panel__body mb-prose">
     <p>Loudness segundo a ITU-R BS.1770 (ponderação K, gates absoluto e relativo). True peak por sobreamostragem 4× com interpolação sinc. LRA entre os percentis 10 e 95 do loudness de curto prazo. Validado contra o filtro ebur128 do ffmpeg (diferença ≤ 0,1 LU).</p>
     <p><strong>Tom por bandas:</strong> periodogramas Hann de 16384 pontos (até 180 janelas), densidade por Hz normalizada pela energia total. Com referência, o alvo é a média da referência inteira; sem ela, um modelo inclinado com ajustes por perfil.</p>
     <p><strong>No tempo:</strong> blocos de 10 s com tom e dinâmica (crest mediano em janelas de 400 ms) e contraste com o bloco anterior. Análise fina: observações de 250 ms em janelas de 750 ms; um excesso só conta se persistir.</p>
     <p><strong>Mistura sem master:</strong> cada suporte é avaliado sobre um master projetado: a mistura levada ao alvo do suporte (cassete −15, CD −12, streaming conforme a plataforma, vinil −16 LUFS sem limiter), com o teto do suporte. A limitação necessária indica quanto os picos da mistura vão sofrer.</p>
     <p><strong>Cassete:</strong> agudos acima de 6 kHz em janelas de 10 ms face ao nível de saturação da fita (SOL a 10 kHz), com o teu tom de 1 kHz a 0 VU como referência. <strong>Vinil:</strong> sibilância como agudos acima de 6 kHz a menos de 9 dB do loudness integrado; durações por lado são valores habituais de corte.</p>
     <p>As versões geradas aplicam só filtros e ganho, sem limiter. Recomendações são heurísticas para orientar experiências, não correções automáticas. Confirma sempre de ouvido.</p>
-  </details>
-</div></section>
+  </div>
+</details>
 </main>
-<footer class="band" style="padding-top:0"><div class="in">Mixbrief junta o MAPP e o pre-master. Processamento local, sem contas nem uploads. MP3 codificado com o LAME (lamejs, LGPL). · <a href="privacy.html">Privacidade</a></div></footer>
+<footer class="vc-rail vc-rail--bottom"><span>Mixbrief junta o MAPP e o pre-master. Processamento local, sem contas nem uploads. MP3 codificado com o LAME (lamejs, LGPL).</span><span class="vc-rail__spacer"></span><a href="privacy.html">Privacidade</a></footer>
 <script>/*__LAME__*/</script>
 <script>/*__APP__*/</script>
 </body>

@@ -16,12 +16,15 @@ const out = await build({
   legalComments: 'none',
 });
 
-const [html, css, lame, pkg] = await Promise.all([
+// Design system Valve Console (do PodcastStudio) + estilos próprios da app.
+const [html, vc, app, lame, pkg] = await Promise.all([
   readFile(p('src/index.html'), 'utf8'),
+  readFile(p('vendor/valve-console.css'), 'utf8'),
   readFile(p('src/styles.css'), 'utf8'),
   readFile(p('vendor/lame.min.js'), 'utf8'),
   readFile(p('package.json'), 'utf8').then(JSON.parse),
 ]);
+const css = vc + '\n' + app;
 
 // Funções de substituição: evitam que "$&" ou "$'" no código sejam interpretados.
 const page = html

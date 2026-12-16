@@ -110,7 +110,8 @@ function derive() {
   return { rows, contrasts, fine, guidance, media, zl, stemsF, report };
 }
 
-const li = x => `<li class="${x.l}"><span class="dot"></span><div><strong>${esc(x.t)}</strong><p>${esc(x.d)}</p>${x.fix ? `<p class="fix">${esc(x.fix)}</p>` : ''}</div></li>`;
+const LED = { bad: 'vc-led--rec', warn: 'vc-led--warn', info: 'vc-led--info', ok: '' };
+const li = x => `<li class="${x.l}"><span class="vc-led ${LED[x.l] || ''}"></span><div><strong>${esc(x.t)}</strong><p>${esc(x.d)}</p>${x.fix ? `<p class="fix">${esc(x.fix)}</p>` : ''}</div></li>`;
 const kv = ([a, b, c]) => `<div class="kv"><span>${esc(a)}</span><b>${esc(b)}</b><small>${esc(c)}</small></div>`;
 const count = (list, l) => list.filter(x => x.l == l).length;
 
@@ -144,7 +145,7 @@ function renderResumo() {
   ].map(kv).join('');
   $('resumoMedia').innerHTML = MEDIA.map(m => {
     const v = media[m], b = count(v.sug, 'bad'), w = count(v.sug, 'warn');
-    return `<button class="btn" type="button" data-go="${m}"><span class="dot" style="margin:0;background:var(${b ? '--red' : w ? '--amb' : '--green'})"></span>${esc(v.name[0].toUpperCase() + v.name.slice(1))} · ${b ? b + ' problema' + (b > 1 ? 's' : '') : w ? w + ' aviso' + (w > 1 ? 's' : '') : 'pronto'}</button>`;
+    return `<button class="vc-btn vc-btn--secondary" type="button" data-go="${m}"><span class="vc-led ${b ? 'vc-led--rec' : w ? 'vc-led--warn' : 'vc-led--on'}"></span>${esc(v.name[0].toUpperCase() + v.name.slice(1))} · ${b ? b + ' problema' + (b > 1 ? 's' : '') : w ? w + ' aviso' + (w > 1 ? 's' : '') : 'pronto'}</button>`;
   }).join('');
   $('resumoMediaCap').textContent = master() ? 'O master avaliado com as regras de cada suporte.' : 'Para cada suporte, a mistura é levada ao alvo de loudness do suporte (master projetado) e avaliada com as suas regras.';
   $('resumoMedia').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { setMedium(b.dataset.go); setView('suportes'); });
@@ -208,7 +209,7 @@ function renderTempo() {
 // ---------- stems ----------
 function renderStems() {
   if (!S.stems.length) { $('stemTable').innerHTML = '<p class="empty">Sem stems carregados. Usa o botão «Stems» no topo.</p>'; $('stemSug').innerHTML = ''; return; }
-  $('stemTable').innerHTML = `<table><thead><tr><th>Ficheiro</th><th>Categoria</th><th>RMS</th><th>Pico</th><th>Duração</th></tr></thead><tbody>${S.stems.map((st, i) => `<tr><td>${esc(st.name)}</td><td><select data-stem="${i}" aria-label="Categoria de ${esc(st.name)}">${STEM_CATEGORIES.map(c => `<option ${c === st.category ? 'selected' : ''}>${c}</option>`).join('')}</select></td><td>${f1(st.rms)} dBFS</td><td>${f1(st.peak)} dBFS</td><td>${f1(st.duration)} s</td></tr>`).join('')}</tbody></table>`;
+  $('stemTable').innerHTML = `<table><thead><tr><th>Ficheiro</th><th>Categoria</th><th>RMS</th><th>Pico</th><th>Duração</th></tr></thead><tbody>${S.stems.map((st, i) => `<tr><td>${esc(st.name)}</td><td><span class="vc-select"><select class="vc-input" data-stem="${i}" aria-label="Categoria de ${esc(st.name)}">${STEM_CATEGORIES.map(c => `<option ${c === st.category ? 'selected' : ''}>${c}</option>`).join('')}</select></span></td><td>${f1(st.rms)} dBFS</td><td>${f1(st.peak)} dBFS</td><td>${f1(st.duration)} s</td></tr>`).join('')}</tbody></table>`;
   $('stemTable').querySelectorAll('[data-stem]').forEach(sel => sel.onchange = () => { S.stems[+sel.dataset.stem].category = sel.value; renderAll(); });
   $('stemSug').innerHTML = S.derived.stemsF.map(li).join('');
 }
@@ -230,7 +231,7 @@ function renderSuporte() {
   $('mSpecH').textContent = `Espectro para ${v.name}`;
   drawSpectrum($('mSpec'), r, v.e.tone, v.zones);
   const mx = Math.max(...v.e.bands.map(b => b.v));
-  $('mBands').innerHTML = v.e.bands.map((b, i) => `<div class="bar"><span>${b.n}</span><i class="${(i == 0 && b.v > -25) || (i >= 5 && b.v > -18) ? 'hot' : ''}" style="width:${Math.max(1, 100 * (b.v + 60) / (mx + 60))}%"></i><em>${f1(b.v)} dB</em></div>`).join('');
+  $('mBands').innerHTML = v.e.bands.map((b, i) => `<div class="bar"><span>${b.n}</span><span class="bar__track"><i class="${(i == 0 && b.v > -25) || (i >= 5 && b.v > -18) ? 'hot' : ''}" style="width:${Math.max(1, 100 * (b.v + 60) / (mx + 60))}%"></i></span><em>${f1(b.v)} dB</em></div>`).join('');
   $('mFigs').innerHTML = v.figs.map(kv).join('');
   $('mTlH').textContent = v.tl.title;
   drawTimeline($('mTl'), r.dur, v.tl);
@@ -275,12 +276,12 @@ function play(w) {
   const s = c.createBufferSource();
   s.buffer = a._ab || (a._ab = toAB(a)); s.loop = true; s.connect(c.destination); s.start(0, at);
   S.src = s; S.t0 = c.currentTime; S.off = at; S.which = w;
-  $('pa').classList.toggle('on', w == 'a'); $('pb').classList.toggle('on', w == 'b');
+  $('pa').classList.toggle('vc-knob--active', w == 'a'); $('pb').classList.toggle('vc-knob--active', w == 'b');
   loop();
 }
 function stop(keep) {
   if (S.src) { S.off = pos(); try { S.src.stop(); } catch { /* já parado */ } S.src = null; }
-  if (!keep) { S.off = 0; S.which = null; $('pa').classList.remove('on'); $('pb').classList.remove('on'); $('ptime').textContent = ''; }
+  if (!keep) { S.off = 0; S.which = null; $('pa').classList.remove('vc-knob--active'); $('pb').classList.remove('vc-knob--active'); $('ptime').textContent = ''; }
 }
 function loop() { if (!S.src) return; $('ptime').textContent = `${S.which == 'b' ? 'Processado' : 'Original'} · ${mmss(pos())}`; requestAnimationFrame(loop); }
 
@@ -375,7 +376,7 @@ $('repPdf').onclick = () => { try { download(new Blob([reportPDF(S.derived.repor
 // ---------- navegação, definições, tema ----------
 function renderBadges() {
   const { guidance, media } = S.derived;
-  const badge = (id, list) => { const b = count(list, 'bad'), w = count(list, 'warn'), t = $(id); t.querySelector('.n')?.remove(); if (b || w) t.insertAdjacentHTML('beforeend', `<span class="n${b ? '' : ' w'}" aria-label="${b || w} ${b ? 'problemas' : 'avisos'}">${b || w}</span>`); };
+  const badge = (id, list) => { const b = count(list, 'bad'), w = count(list, 'warn'), t = $(id); t.querySelector('.n')?.remove(); if (b || w) t.insertAdjacentHTML('beforeend', `<span class="n vc-badge" aria-label="${b || w} ${b ? 'problemas' : 'avisos'}"><i class="vc-led ${b ? 'vc-led--rec' : 'vc-led--warn'}"></i>${b || w}</span>`); };
   badge('t-resumo', guidance);
   badge('t-suportes', MEDIA.flatMap(m => media[m].sug));
 }

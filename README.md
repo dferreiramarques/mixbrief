@@ -46,6 +46,7 @@ src/core/      análise sem DOM (corre no browser e no Node)
 src/ui/        interface, gráficos SVG, PDF
 scripts/build.mjs  junta tudo em dist/index.html (um só ficheiro)
 vendor/lame.min.js  codificador MP3 (lamejs, LGPL-3.0)
+vendor/valve-console.css  design system Valve Console (do PodcastStudio)
 test/          testes do núcleo
 ```
 
