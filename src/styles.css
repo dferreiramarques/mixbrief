@@ -144,3 +144,9 @@ footer.vc-rail{flex-wrap:wrap}
   .vc-brand__sub{display:none}
 }
 
+
+/* Direção: cinco potenciómetros */
+.mb-axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--vc-space-8) var(--vc-space-7)}
+.mb-axis{display:flex;flex-direction:column;align-items:center;gap:var(--vc-space-4)}
+.mb-axis .vc-dial{--size:72px}
+.mb-axis__ends{display:flex;justify-content:space-between;width:100%;max-width:140px;font-size:var(--vc-text-2xs);font-weight:var(--vc-weight-semibold);letter-spacing:var(--vc-track-key);text-transform:uppercase;color:var(--vc-text-faint)}

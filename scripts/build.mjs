@@ -17,9 +17,10 @@ const out = await build({
 });
 
 // Design system Valve Console (do PodcastStudio) + estilos próprios da app.
-const [html, vc, app, lame, pkg] = await Promise.all([
+const [html, vc, vcjs, app, lame, pkg] = await Promise.all([
   readFile(p('src/index.html'), 'utf8'),
   readFile(p('vendor/valve-console.css'), 'utf8'),
+  readFile(p('vendor/valve-console.js'), 'utf8'),
   readFile(p('src/styles.css'), 'utf8'),
   readFile(p('vendor/lame.min.js'), 'utf8'),
   readFile(p('package.json'), 'utf8').then(JSON.parse),
@@ -30,6 +31,7 @@ const css = vc + '\n' + app;
 const page = html
   .replace('/*__CSS__*/', () => css)
   .replace('/*__LAME__*/', () => lame)
+  .replace('/*__VC__*/', () => vcjs.replace(/<\/script/gi, '<\\/script'))
   .replace('/*__APP__*/', () => out.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'))
   .replaceAll('__VERSION__', pkg.version);
 

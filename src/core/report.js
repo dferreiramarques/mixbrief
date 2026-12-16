@@ -21,6 +21,11 @@ export function buildReport(ctx) {
       medianCrest: mix.bands.dynamics.medianCrest,
     },
     mix: ctx.guidance.map(strip),
+    direction: ctx.direction ? {
+      axes: ctx.direction.values, source: ctx.direction.source, tiltDbPerOct: ctx.direction.targets.slope, plr: ctx.direction.targets.plr, lra: ctx.direction.targets.lra,
+      sideDb: ctx.direction.targets.side.target, lowMonoHz: ctx.direction.targets.lowMono, toneMoves: ctx.direction.targets.tone.map(x => ({ hz: x.hz, db: x.db })),
+      implications: ctx.direction.implications.map(strip),
+    } : null,
     tonal: ctx.rows.map(z => ({ band: `${BANDS[z.i][0]}-${BANDS[z.i][1]}`, label: BANDS[z.i][2], mix: mix.bands.band[z.i], target: z.target, low: z.lo, high: z.hi, delta: z.delta, state: z.state })),
     timeline: mix.sections.map((s, i) => ({ start: s.start, end: s.end, rms: s.dynamics.rms, headroom: s.dynamics.headroom, medianCrest: s.dynamics.medianCrest, contrast: ctx.contrasts[i].available ? { level: ctx.contrasts[i].levelDB, tone: ctx.contrasts[i].toneDB, crest: ctx.contrasts[i].crestDB, flagged: ctx.contrasts[i].reasons } : null })),
     persistentExcess: ctx.fineSummary.available ? ctx.fineSummary.events.map(e => ({ start: e.start, end: e.end, band: `${BANDS[e.band][0]}-${BANDS[e.band][1]}` })) : [],
@@ -42,6 +47,15 @@ export function reportText(rep) {
   if (rep.reference) L.push(`Referência: ${rep.reference.name} (${f1(rep.reference.lufs)} LUFS)`);
   L.push('', '== Na mistura ==');
   for (const x of rep.mix) L.push(`${mark(x.level)} ${x.title}: ${x.detail}${x.action ? ' → ' + x.action : ''}`);
+  if (rep.direction) {
+    const D = rep.direction, ax = { brightness: 'brilho', density: 'densidade', width: 'largura', colour: 'cor', loudness: 'loudness' };
+    L.push('', '== Direção do master ==');
+    L.push(Object.entries(D.axes).map(([k, v]) => `${ax[k]} ${sg(v * 100, 0)}`).join(' · ') + (D.source == 'reference' ? ' (proposta da referência)' : ''));
+    L.push(`Inclinação ${f1(D.tiltDbPerOct)} dB/oct · PLR ${f1(D.plr[0])}–${f1(D.plr[1])} dB · LRA ${f1(D.lra[0])}–${f1(D.lra[1])} LU · mono abaixo de ${D.lowMonoHz} Hz`);
+    const mv = D.toneMoves.filter(x => x.db);
+    if (mv.length) L.push('EQ do master: ' + mv.map(x => `${x.hz >= 1000 ? x.hz / 1000 + 'k' : x.hz} ${sg(x.db)}`).join(' · ') + ' dB');
+    for (const x of D.implications.filter(x => x.level != 'ok')) L.push(`${mark(x.level)} ${x.title}: ${x.detail}${x.action ? ' → ' + x.action : ''}`);
+  }
   const flagged = rep.timeline.filter(t => t.contrast?.flagged?.length);
   if (flagged.length) { L.push('', '== Transições com grande contraste =='); for (const t of flagged) L.push(`${timeLabel(t.start)}–${timeLabel(t.end)}: ${t.contrast.flagged.join(', ')}`); }
   if (rep.persistentExcess.length) { L.push('', '== Excessos persistentes =='); for (const e of rep.persistentExcess) L.push(`${timeLabel(e.start)}–${timeLabel(e.end)} · ${e.band} Hz`); }

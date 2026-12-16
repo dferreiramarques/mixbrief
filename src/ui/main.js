@@ -10,6 +10,8 @@ import { staticPlan, dynamicPlan, buildZLPreset } from '../core/zl.js';
 import { stageGuidance, stemFindings, STEM_CATEGORIES } from '../core/advice.js';
 import { evaluate, tone, MEDIA, FAMILIES, DEFAULT_OPTS } from '../core/media.js';
 import { buildReport, reportText } from '../core/report.js';
+import { AXES, NEUTRAL, proposeDirection, directionTargets, directionImplications, spectralTilt, sideRatio } from '../core/direction.js';
+import { buildBrief, parseBrief, briefFilename } from '../core/brief.js';
 import { f1, sg, mmss, timeLabel, esc, hz } from '../core/format.js';
 import { drawSpectrum, drawRanges, drawTimeline } from './charts.js';
 import { reportPDF } from './pdf.js';
@@ -30,13 +32,14 @@ const set = {
   stage: 'mix', family: 'pop-rock', profile: 'neutro', tolerance: 3,
   dynamic: { ...DYNAMIC_DEFAULTS }, contrast: { ...CONTRAST_DEFAULTS }, fine: { ...FINE_DEFAULTS },
   zlMode: 'dynamic', zlBoosts: false, media: { ...DEFAULT_OPTS, vscope: 'track' }, theme: null,
+  direction: { ...NEUTRAL }, dirSource: 'neutral',
 };
 try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && typeof v === 'object') for (const k of Object.keys(set)) if (v[k] !== undefined && typeof v[k] === typeof set[k]) set[k] = typeof set[k] === 'object' && set[k] ? { ...set[k], ...v[k] } : v[k]; } catch { /* armazenamento bloqueado ou inválido */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch { /* ignorado */ } };
 
 const model = () => ({ tolerance: set.tolerance, slope: bandSlope(FAMILIES[set.family].slope), offsets: (PROFILES[set.profile] || PROFILES.neutro).offsets, factors: FACTORS });
 const master = () => set.stage === 'master';
-const mediaOpts = () => ({ ...set.media, family: set.family, tgt: S.proc.cd?.tgt });
+const mediaOpts = () => ({ ...set.media, family: set.family, tgt: S.proc.cd?.tgt, loudness: set.direction.loudness });
 
 // ---------- leitura de ficheiros ----------
 function ctx() { if (!S.actx) S.actx = new (window.AudioContext || window.webkitAudioContext)(); return S.actx; }
@@ -80,10 +83,10 @@ $('fRef').addEventListener('change', async e => {
   const f = e.target.files[0];
   if (!f) return;
   $('nRef').textContent = f.name;
-  try { S.ref = await analyzeReference(await readAudio(f), tick); $('clearRef').hidden = false; $('status').textContent = `Referência: ${f.name} (${f1(S.ref.r.I)} LUFS)`; renderAll(); }
+  try { S.ref = await analyzeReference(await readAudio(f), tick); $('clearRef').hidden = false; proposeFromRef(); $('status').textContent = `Referência: ${f.name} (${f1(S.ref.r.I)} LUFS). Direção proposta a partir dela, no separador «Direção».`; renderAll(); }
   catch (err) { $('status').textContent = 'Não consegui ler a referência: ' + err.message; }
 });
-$('clearRef').addEventListener('click', () => { S.ref = null; $('fRef').value = ''; $('nRef').textContent = 'opcional'; $('clearRef').hidden = true; renderAll(); });
+$('clearRef').addEventListener('click', () => { S.ref = null; if (set.dirSource === 'reference') { set.direction = { ...NEUTRAL }; set.dirSource = 'neutral'; save(); syncDials(); } $('fRef').value = ''; $('nRef').textContent = 'opcional'; $('clearRef').hidden = true; renderAll(); });
 $('fStems').addEventListener('change', async e => {
   const files = [...e.target.files], out = [], errs = [];
   $('nStems').textContent = files.length ? `${files.length} ficheiro${files.length > 1 ? 's' : ''}` : 'opcional';
@@ -106,8 +109,9 @@ function derive() {
   const media = Object.fromEntries(MEDIA.map(m => [m, evaluate(mix.r, m, mediaOpts(), set.stage, S.ref?.r.curve || null)]));
   const zl = set.zlMode === 'dynamic' ? dynamicPlan(mix.bands, fine, set.stage) : staticPlan(mix.bands, rows, set.stage, set.zlBoosts);
   const stemsF = S.stems.length ? stemFindings(S.stems, mix.bands, rows, master()) : [];
-  const report = buildReport({ version: VERSION, stage: set.stage, settings: { family: set.family, profile: set.profile, tolerance: set.tolerance, dynamic: set.dynamic, contrast: set.contrast, fine: set.fine, media: set.media }, mix, ref: S.ref, stems: S.stems, rows, guidance, contrasts, fineSummary: fine, media, zlPlan: zl, stemFindings: stemsF });
-  return { rows, contrasts, fine, guidance, media, zl, stemsF, report };
+  const dir = directionDerive(mix, guidance, fine);
+  const report = buildReport({ version: VERSION, stage: set.stage, settings: { family: set.family, profile: set.profile, tolerance: set.tolerance, dynamic: set.dynamic, contrast: set.contrast, fine: set.fine, media: set.media }, mix, ref: S.ref, stems: S.stems, rows, guidance, contrasts, fineSummary: fine, media, zlPlan: zl, stemFindings: stemsF, direction: { values: dir.brief.direction, source: set.dirSource, targets: dir.targets, implications: dir.implications } });
+  return { rows, contrasts, fine, guidance, media, zl, stemsF, report, dir };
 }
 
 const LED = { bad: 'vc-led--rec', warn: 'vc-led--warn', info: 'vc-led--info', ok: '' };
@@ -118,8 +122,78 @@ const count = (list, l) => list.filter(x => x.l == l).length;
 function renderAll() {
   if (!S.mix) return;
   S.derived = derive();
-  renderResumo(); renderTonal(); renderTempo(); renderStems(); renderSuporte(); renderRelatorio();
+  renderResumo(); renderDirecao(); renderTonal(); renderTempo(); renderStems(); renderSuporte(); renderRelatorio();
   renderBadges();
+}
+
+// ---------- direção ----------
+function directionDerive(mix, guidance, fine) {
+  const targets = directionTargets(set.direction, { r: mix.r, family: set.family, refCurve: S.ref?.r.curve || null, opts: mediaOpts() });
+  const implications = directionImplications(targets, mix.r);
+  const brief = buildBrief({ version: VERSION, stage: set.stage, mix, ref: S.ref, family: set.family, profile: set.profile, opts: set.media, direction: set.direction, source: set.dirSource, targets, implications, guidance, fine });
+  return { targets, implications, brief };
+}
+function proposeFromRef() {
+  const p = proposeDirection(S.ref?.r || null, set.family);
+  set.direction = p.direction; set.dirSource = p.source; save(); syncDials();
+}
+const dials = [...document.querySelectorAll('.vc-dial[data-axis]')];
+const dialValue = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v * 100))}`;
+function setDial(el, v) {
+  const n = Math.round(v * 100);
+  el.setAttribute('aria-valuenow', n); el.style.setProperty('--value', (n + 100) / 200);
+  const ax = AXES.find(a => a.k === el.dataset.axis);
+  el.setAttribute('aria-valuetext', `${dialValue(v)} (${v < 0 ? ax.lo : v > 0 ? ax.hi : 'neutro'})`);
+  $('dv-' + ax.k).textContent = dialValue(v);
+}
+function syncDials() { for (const el of dials) setDial(el, set.direction[el.dataset.axis]); }
+let dirFrame = 0, dirTimer = 0;
+for (const el of dials) el.addEventListener('input', e => {
+  const n = Number.isFinite(e.detail) ? e.detail : +el.getAttribute('aria-valuenow'), v = Math.max(-1, Math.min(1, n / 100));
+  if (v === set.direction[el.dataset.axis]) return;
+  set.direction = { ...set.direction, [el.dataset.axis]: v }; set.dirSource = 'manual';
+  const ax = AXES.find(a => a.k === el.dataset.axis);
+  el.setAttribute('aria-valuetext', `${dialValue(v)} (${v < 0 ? ax.lo : v > 0 ? ax.hi : 'neutro'})`);
+  $('dv-' + ax.k).textContent = dialValue(v);
+  // Painel da direção ao ritmo do ecrã; o resto (suportes, relatório) quando o gesto acalma.
+  cancelAnimationFrame(dirFrame); dirFrame = requestAnimationFrame(() => { if (!S.derived) return; S.derived.dir = directionDerive(S.mix, S.derived.guidance, S.derived.fine); renderDirecao(); });
+  clearTimeout(dirTimer); dirTimer = setTimeout(() => { save(); renderAll(); }, 300);
+});
+$('dirPropose').onclick = () => { proposeFromRef(); renderAll(); };
+$('dirReset').onclick = () => { set.direction = { ...NEUTRAL }; set.dirSource = 'neutral'; save(); syncDials(); renderAll(); };
+$('dirExport').onclick = () => { if (!S.derived) return; download(new Blob([JSON.stringify(S.derived.dir.brief, null, 2)], { type: 'application/json' }), briefFilename(S.mix.name)); };
+$('fBrief').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const b = parseBrief(await f.text());
+    set.direction = b.direction; set.dirSource = 'brief';
+    if (b.family && FAMILIES[b.family]) { set.family = b.family; $('family').value = b.family; }
+    if (b.profile && PROFILES[b.profile]) { set.profile = b.profile; $('profile').value = b.profile; }
+    save(); syncDials(); renderAll();
+    $('status').textContent = `Direção carregada de ${f.name}${b.source ? ` (brief de ${b.source})` : ''}.`;
+  } catch (err) { $('status').textContent = `Não consegui ler o brief: ${err.message}`; }
+});
+const SRC = { neutral: 'Direção neutra: o habitual em masters comerciais da família escolhida.', reference: 'Proposta a partir da referência: a posição dela em cada eixo. Ajusta à vontade.', manual: 'Direção ajustada por ti.', brief: 'Direção carregada de um brief.' };
+function renderDirecao() {
+  const { targets: t, implications, brief } = S.derived.dir, r = S.mix.r;
+  $('dirPropose').disabled = !S.ref;
+  $('dirSource').textContent = SRC[set.dirSource] || '';
+  const tilt = spectralTilt(r), side = sideRatio(r);
+  $('dirFigs').innerHTML = [
+    ['Inclinação', `${f1(t.slope)} dB/oct`, `Mistura: ${f1(tilt)} dB/oct (100 Hz–10 kHz).`],
+    ['PLR do master', `${f1(t.plr[0])}–${f1(t.plr[1])} dB`, `Mistura: ${f1(r.plr)} dB.`],
+    ['LRA', `${f1(t.lra[0])}–${f1(t.lra[1])} LU`, `Mistura: ${f1(r.lra)} LU. Preserva o contraste entre blocos.`],
+    ['Lados face ao centro', side == null ? 'mono' : `${f1(t.side.target)} dB`, side == null ? 'Ficheiro mono.' : `Mistura: ${f1(side)} dB · no master: ${sg(t.side.move)} dB nos lados.`],
+    ['Graves em mono', `< ${t.lowMono} Hz`, 'Mais largo, mais baixo o corte; o vinil fica sempre em 150 Hz ou mais.'],
+    ['Cor', t.tapeDrive ? `fita ${f1(t.tapeDrive)} dB` : 'limpa', t.hfSoften ? `Agudos ${sg(t.hfSoften)} dB acima de 12 kHz.` : 'Sem amaciar os agudos.'],
+  ].map(kv).join('');
+  $('dirSug').innerHTML = implications.map(li).join('');
+  const nm = { mp3: 'Streaming', cd: 'CD', vinil: 'Vinil', cassete: 'Cassete' };
+  $('dirDest').innerHTML = `<table><thead><tr><th>Destino</th><th>Alvo</th><th>Teto</th><th>Ganho</th><th>Limitação</th><th>PLR final</th></tr></thead><tbody>${Object.entries(t.dest).map(([m, v]) => `<tr><td>${nm[m]}</td><td>${f1(v.T)} LUFS</td><td>${f1(v.ceil)} ${v.unit}</td><td>${sg(v.gain)} dB</td><td>${v.limiter ? f1(v.lim) + ' dB' : 'sem limiter'}</td><td>${f1(v.plr)} dB</td></tr>`).join('')}</tbody></table>`;
+  $('dirTone').innerHTML = `<table class="matrix"><thead><tr><th class="time">Hz</th>${t.tone.map(x => `<th>${hz(x.hz)}</th>`).join('')}</tr></thead><tbody><tr><th class="time">Diferença</th>${t.tone.map(x => `<td>${sg(x.diff)}</td>`).join('')}</tr><tr><th class="time">EQ do master</th>${t.tone.map(x => `<td class="${x.db ? (x.db > 0 ? 'c-low' : 'c-high') : 'c-na'}">${x.db ? sg(x.db) : '0'}</td>`).join('')}</tr></tbody></table>`;
+  $('dirFixes').innerHTML = brief.mix_fixes.length ? brief.mix_fixes.map(x => li({ l: 'warn', t: x.issue + (x.t ? ` · ${timeLabel(x.t[0])}–${timeLabel(x.t[1])}` : ''), d: x.detail || (x.hz ? `${hz(x.hz[0])}${x.hz[1] !== x.hz[0] ? '–' + hz(x.hz[1]) : ''} Hz` : ''), fix: x.fix })).join('') : li({ l: 'ok', t: 'Nada a corrigir antes do master', d: '', fix: '' });
+  $('briefText').textContent = JSON.stringify(brief, null, 2);
 }
 
 // ---------- resumo ----------
@@ -399,7 +473,7 @@ for (const r of document.querySelectorAll('input[name=stage]')) {
   r.onchange = () => { set.stage = r.value; save(); stop(); S.p = null; renderAll(); };
 }
 $('family').value = set.family; $('profile').value = set.profile; $('tolerance').value = String(set.tolerance);
-$('family').onchange = () => { set.family = $('family').value; save(); renderAll(); };
+$('family').onchange = () => { set.family = $('family').value; if (set.dirSource === 'reference') proposeFromRef(); save(); renderAll(); };
 $('profile').onchange = () => { set.profile = $('profile').value; save(); renderAll(); };
 $('tolerance').onchange = () => { set.tolerance = +$('tolerance').value; save(); renderAll(); };
 $('zlMode').onchange = () => { set.zlMode = $('zlMode').value; save(); renderAll(); };
@@ -421,6 +495,7 @@ $('theme').onclick = () => {
   set.theme = now === 'dark' ? 'light' : 'dark'; save(); applyTheme();
 };
 applyTheme();
+syncDials();
 
 // Largar um ficheiro em qualquer sítio da página = carregar a mistura.
 document.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drop'); });

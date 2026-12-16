@@ -46,6 +46,7 @@
 
 <nav class="mb-tabs" role="tablist" aria-label="Secções">
   <button class="vc-btn vc-btn--secondary tab" role="tab" data-v="resumo" id="t-resumo">Resumo</button>
+  <button class="vc-btn vc-btn--secondary tab" role="tab" data-v="direcao" id="t-direcao">Direção</button>
   <button class="vc-btn vc-btn--secondary tab" role="tab" data-v="tonal" id="t-tonal">Tom</button>
   <button class="vc-btn vc-btn--secondary tab" role="tab" data-v="tempo" id="t-tempo">No tempo</button>
   <button class="vc-btn vc-btn--secondary tab" role="tab" data-v="stems" id="t-stems">Stems</button>
@@ -72,6 +73,90 @@
       <p class="cap" id="resumoMediaCap"></p>
     </div>
   </div>
+</section>
+
+<!-- DIREÇÃO -->
+<section class="view vc-stack" data-v="direcao" role="tabpanel" aria-labelledby="t-direcao" hidden>
+  <div class="vc-panel">
+    <div class="vc-panel__head"><h2 class="vc-panel__title">Direção do master</h2>
+      <div class="vc-row">
+        <button class="vc-btn vc-btn--secondary vc-btn--sm" id="dirPropose" type="button">Propor da referência</button>
+        <button class="vc-btn vc-btn--ghost vc-btn--sm" id="dirReset" type="button">Neutro</button>
+      </div>
+    </div>
+    <div class="vc-panel__body vc-stack">
+      <div class="mb-axes">
+        <div class="mb-axis">
+          <span class="vc-caption">Brilho</span>
+          <div class="vc-dial" data-axis="brightness" aria-label="Brilho: Escuro a Brilhante" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" data-step="5"><span class="vc-dial__cap"></span></div>
+          <span class="vc-readout" id="dv-brightness">0</span>
+          <span class="mb-axis__ends"><span>Escuro</span><span>Brilhante</span></span>
+        </div>
+        <div class="mb-axis">
+          <span class="vc-caption">Densidade</span>
+          <div class="vc-dial" data-axis="density" aria-label="Densidade: Dinâmico a Denso" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" data-step="5"><span class="vc-dial__cap"></span></div>
+          <span class="vc-readout" id="dv-density">0</span>
+          <span class="mb-axis__ends"><span>Dinâmico</span><span>Denso</span></span>
+        </div>
+        <div class="mb-axis">
+          <span class="vc-caption">Largura</span>
+          <div class="vc-dial" data-axis="width" aria-label="Largura: Íntimo a Largo" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" data-step="5"><span class="vc-dial__cap"></span></div>
+          <span class="vc-readout" id="dv-width">0</span>
+          <span class="mb-axis__ends"><span>Íntimo</span><span>Largo</span></span>
+        </div>
+        <div class="mb-axis">
+          <span class="vc-caption">Cor</span>
+          <div class="vc-dial" data-axis="colour" aria-label="Cor: Limpo a Vintage" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" data-step="5"><span class="vc-dial__cap"></span></div>
+          <span class="vc-readout" id="dv-colour">0</span>
+          <span class="mb-axis__ends"><span>Limpo</span><span>Vintage</span></span>
+        </div>
+        <div class="mb-axis">
+          <span class="vc-caption">Loudness</span>
+          <div class="vc-dial" data-axis="loudness" aria-label="Loudness: Natural a Alto" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" data-step="5"><span class="vc-dial__cap"></span></div>
+          <span class="vc-readout" id="dv-loudness">0</span>
+          <span class="mb-axis__ends"><span>Natural</span><span>Alto</span></span>
+        </div>
+      </div>
+      <p class="cap" id="dirSource" style="margin:0"></p>
+      <p class="note" style="margin:0">Arrasta na vertical ou usa as setas. 0 é o habitual da família escolhida; os eixos descrevem o master que queres, não a mudança face à mistura.</p>
+    </div>
+    <div class="vc-panel__foot">
+      <button class="vc-btn" id="dirExport" type="button">Exportar brief.json</button>
+      <label class="vc-btn vc-btn--secondary file">Abrir brief<input type="file" id="fBrief" accept=".json,application/json"></label>
+      <span class="note" style="margin:0">O brief leva a direção, os alvos e as correções para o plugin no master bus.</span>
+    </div>
+  </div>
+  <div class="mb-split">
+    <div class="vc-panel">
+      <div class="vc-panel__head"><h2 class="vc-panel__title">O que a direção implica</h2></div>
+      <ul class="sug" id="dirSug"></ul>
+    </div>
+    <div class="vc-panel">
+      <div class="vc-panel__head"><h2 class="vc-panel__title">Alvos</h2></div>
+      <div class="figs" id="dirFigs"></div>
+    </div>
+  </div>
+  <div class="vc-panel">
+    <div class="vc-panel__head"><h2 class="vc-panel__title">Tom do master</h2></div>
+    <div class="vc-panel__body vc-stack">
+      <div class="scroll" id="dirTone"></div>
+      <p class="cap" style="margin:0">Diferença entre o alvo (família ou referência, com o brilho) e a mistura, alinhados entre 100 Hz e 5 kHz. O EQ do master faz metade do caminho e nunca mais de ±3 dB; o resto é trabalho de mistura.</p>
+    </div>
+  </div>
+  <div class="vc-panel">
+    <div class="vc-panel__head"><h2 class="vc-panel__title">Destinos</h2></div>
+    <div class="vc-panel__body vc-stack">
+      <div class="scroll" id="dirDest"></div>
+      <p class="cap" style="margin:0">O som é o mesmo em todos os destinos; só muda o estágio final. O eixo de loudness desloca o alvo do CD, do vinil e da cassete; no streaming manda a plataforma.</p>
+    </div>
+  </div>
+  <div class="vc-panel">
+    <div class="vc-panel__head"><h2 class="vc-panel__title">Corrigir na mistura antes do master</h2></div>
+    <ul class="sug" id="dirFixes"></ul>
+  </div>
+  <details class="vc-panel vc-panel--plain vc-accordion"><summary>Ver o brief.json</summary>
+    <div class="vc-accordion__body vc-panel__body"><pre class="report" id="briefText"></pre></div>
+  </details>
 </section>
 
 <!-- TOM -->
@@ -301,6 +386,7 @@
 </main>
 <footer class="vc-rail vc-rail--bottom"><span>Mixbrief junta o MAPP e o pre-master. Processamento local, sem contas nem uploads. MP3 codificado com o LAME (lamejs, LGPL).</span><span class="vc-rail__spacer"></span><a href="privacy.html">Privacidade</a></footer>
 <script>/*__LAME__*/</script>
+<script>/*__VC__*/</script>
 <script>/*__APP__*/</script>
 </body>
 </html>

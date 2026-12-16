@@ -2,7 +2,7 @@
 
 Análise de misturas e masters no browser. Junta o **MAPP** (diagnóstico da mistura) e o **pre-master** (regras por suporte) numa só ferramenta: o que corrigir na mistura, o tom face a uma referência, e o que cassete, CD, streaming e vinil vão exigir do master.
 
-É a fase 1 da convergência descrita em [`../MASTERING-CONVERGENCIA.md`](../MASTERING-CONVERGENCIA.md). As fases seguintes acrescentam a direção artística e o `brief.json` (fase 2), que o plugin Mixbrief para o DAW vai carregar.
+Fases 1 e 2 da convergência descrita em `MASTERING-CONVERGENCIA.md`: fusão das duas ferramentas e direção artística do master, exportada num `brief.json` que o plugin para o DAW vai carregar. Formato em [docs/BRIEF.md](docs/BRIEF.md).
 
 Tudo corre localmente: sem servidor, sem contas, sem uploads.
 
@@ -22,6 +22,7 @@ Abre `dist/index.html` no Chrome ou no Edge (duplo clique serve). Carrega a mist
 | Separador | Conteúdo | Origem |
 |---|---|---|
 | Resumo | Prioridades, medições (LUFS, true peak, PLR, LRA, crest, correlação) e estado por suporte | novo |
+| Direção | Cinco eixos (brilho, densidade, largura, cor, loudness) em potenciómetros; alvos, conflitos, EQ do master, destinos; exporta e abre o `brief.json` | novo |
 | Tom | Espectro face à referência ou à curva da família; desvio por banda; preset ZL Equalizer 2 (estático ou dinâmico) | MAPP + pre-master |
 | No tempo | Blocos de 10 s, contraste entre blocos, excessos persistentes (análise fina 250/750 ms) | MAPP |
 | Stems | Categoria por stem e experiências de EQ por instrumento | MAPP |
@@ -44,11 +45,13 @@ src/core/      análise sem DOM (corre no browser e no Node)
   zl.js          preset ZL Equalizer 2 (formato 1.4.1)
   media.js       regras por suporte e projeção do master
   advice.js      recomendações para a mistura e stems
+  direction.js   eixos de direção, proposta a partir da referência, alvos e conflitos
+  brief.js       brief.json (mastering-brief/1): gerar e ler
   report.js      relatório JSON e texto
 src/ui/        interface, gráficos SVG, PDF
 scripts/build.mjs  junta tudo em dist/index.html (um só ficheiro)
 vendor/lame.min.js  codificador MP3 (lamejs, LGPL-3.0)
-vendor/valve-console.css  design system Valve Console (do PodcastStudio)
+vendor/valve-console.*  design system Valve Console (do PodcastStudio)
 test/          testes do núcleo
 ```
 

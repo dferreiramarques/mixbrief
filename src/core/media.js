@@ -51,13 +51,15 @@ export function tone(r, lo, hi, { slope = -4.5, refCurve = null } = {}) {
 }
 
 // Alvo de cada suporte quando se projeta um master a partir de uma mistura.
-function target(m, o) {
-  if (m == 'cassete') return { T: -15, ceil: -3, limiter: true, unit: 'dBFS' };
-  if (m == 'cd') return { T: -12, ceil: -1, limiter: true, unit: 'dBTP' };
-  if (m == 'mp3') return { T: o.plat, ceil: o.plat > -14 ? -2 : -1, limiter: true, unit: 'dBTP' };
-  return { T: -16, ceil: -4, limiter: false, unit: 'dBFS' };
+// Destinos: o eixo de loudness desloca o alvo onde o suporte o permite; o streaming fica no alvo da plataforma.
+export function destinationTargets(m, opts = {}, loud = 0) {
+  if (m == 'cassete') return { T: -15 + 2 * loud, ceil: -3, limiter: true, unit: 'dBFS' };
+  if (m == 'cd') return { T: -12 + 3 * loud, ceil: -1, limiter: true, unit: 'dBTP' };
+  if (m == 'mp3') { const p = opts.plat ?? -14; return { T: p, ceil: p > -14 ? -2 : -1, limiter: true, unit: 'dBTP' }; }
+  return { T: -16 + 2 * loud, ceil: -4, limiter: false, unit: 'dBFS' };
 }
 
+const target = (m, o) => destinationTargets(m, o, o.loudness ?? 0);
 export function project(r, m, o) {
   const p = target(m, o);
   let shift = p.T - r.I, lim = 0;
