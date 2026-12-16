@@ -6,6 +6,8 @@ Análise de misturas e masters no browser. Junta o **MAPP** (diagnóstico da mis
 
 Tudo corre localmente: sem servidor, sem contas, sem uploads.
 
+**Usar online:** https://dferreiramarques.github.io/mixbrief/
+
 ## Usar
 
 ```
