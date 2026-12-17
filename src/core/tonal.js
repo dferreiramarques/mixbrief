@@ -1,13 +1,16 @@
 // Balanço tonal por bandas (vindo do MAPP): densidade de potência por Hz em 9 bandas,
 // normalizada pela energia total, comparada com uma referência comercial ou com um modelo inclinado.
 import { db, fft, hann } from './dsp.js';
+import { tr, T } from './i18n.js';
 
 export const BANDS = [[20, 60, 'Sub'], [60, 120, 'Kick / baixo'], [120, 250, 'Corpo'], [250, 500, 'Boxiness'], [500, 1000, 'Médios'], [1000, 2000, 'Definição'], [2000, 4000, 'Presença'], [4000, 8000, 'Brilho'], [8000, 16000, 'Ar']];
+// Nome da banda na língua ativa (BANDS[i][2] é a chave em português).
+export const bandLabel = i => T(BANDS[i][2]);
 export const PROFILES = {
-  neutro: { label: 'Neutro', offsets: [0, 0, 0, 0, 0, 0, 0, 0, 0] },
-  kraut: { label: 'Krautrock / indie orgânico', offsets: [-4, 0, 1, 0, 0, 0, -1, -2, -5] },
-  rock: { label: 'Rock moderno', offsets: [-3, 1, 0, -1, 0, 1, 0, -1, -4] },
-  raw: { label: 'Garage / lo-fi', offsets: [-6, -1, 1, 2, 1, 0, -2, -4, -8] },
+  neutro: { get label() { return T('Neutro'); }, offsets: [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+  kraut: { get label() { return T('Krautrock / indie orgânico'); }, offsets: [-4, 0, 1, 0, 0, 0, -1, -2, -5] },
+  rock: { get label() { return T('Rock moderno'); }, offsets: [-3, 1, 0, -1, 0, 1, 0, -1, -4] },
+  raw: { get label() { return T('Garage / lo-fi'); }, offsets: [-6, -1, 1, 2, 1, 0, -2, -4, -8] },
 };
 export const FACTORS = [1.5, 1.2, 1, 1, 1, 1, .85, 1, 1.5];
 
@@ -19,7 +22,7 @@ const pdb = x => 10 * Math.log10(Math.max(1e-24, x));
 
 export function bandAnalysis(a, { maxWindows = 180 } = {}) {
   const sr = a.sr, n = a.ch[0].length, c = a.ch.length;
-  if (!n) throw Error('Áudio vazio');
+  if (!n) throw Error(tr`Áudio vazio`);
   const l = a.ch[0], r = c > 1 ? a.ch[1] : l;
   let ss = 0, peak = 0, clip = 0, sl = 0, rr = 0, lr = 0;
   for (let i = 0; i < n; i++) {
@@ -29,7 +32,7 @@ export function bandAnalysis(a, { maxWindows = 180 } = {}) {
     sl += l[i] * l[i]; rr += r[i] * r[i]; lr += l[i] * r[i];
   }
   const rms = Math.sqrt(ss / n);
-  if (rms < 1e-10) throw Error('Áudio silencioso: equilíbrio tonal indisponível');
+  if (rms < 1e-10) throw Error(tr`Áudio silencioso: equilíbrio tonal indisponível`);
   const size = 16384, df = sr / size, energy = new Float64Array(9), width = BANDS.map(([lo, hi]) => Math.max(0, Math.min(hi, sr / 2) - lo));
   const count = Math.min(maxWindows, Math.max(1, Math.ceil(n / size))), win = hann(size);
   for (let w = 0; w < count; w++) {

@@ -14,9 +14,10 @@
 <header class="vc-rail vc-rail--sticky">
   <div class="vc-brand">
     <span class="vc-brand__mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 1 0 0 26 13 13 0 0 0 0-26Zm0 3a10 10 0 0 1 9.4 6.6l-2.9 1A7 7 0 0 0 16 9V6Zm-1.2 12.6L9.6 10.4l8.2 5.2a2 2 0 1 1-3 3ZM6 21h20v3H6z"/></svg></span>
-    <div><div class="vc-brand__name">Mixbrief</div><div class="vc-brand__sub">v__VERSION__ · mistura e master</div></div>
+    <div><div class="vc-brand__name" translate="no">Mixbrief</div><div class="vc-brand__sub"><span translate="no">v__VERSION__ ·</span> mistura e master</div></div>
   </div>
   <span class="vc-rail__spacer"></span>
+  <span class="vc-select mb-lang"><select class="vc-input" id="lang" translate="no" aria-label="Idioma · Language · Langue"><option value="pt">PT · Português</option><option value="en">EN · English</option><option value="fr">FR · Français</option></select></span>
   <button class="vc-btn vc-btn--ghost vc-btn--icon" id="theme" type="button" aria-label="Alternar tema claro ou escuro" title="Tema claro/escuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18V3Zm0-1a10 10 0 1 1 0 20 10 10 0 0 1 0-20Z"/></svg></button>
 </header>
 
@@ -367,7 +368,7 @@
       </div>
     </div>
     <div class="vc-panel__body vc-stack">
-      <p class="cap" style="margin:0">Junta o diagnóstico da mistura, o tom, as transições, os stems e as exigências dos quatro suportes. O JSON segue o formato <code>mixbrief-report/1</code>.</p>
+      <p class="cap" style="margin:0" data-i18n="html">Junta o diagnóstico da mistura, o tom, as transições, os stems e as exigências dos quatro suportes. O JSON segue o formato <code>mixbrief-report/1</code>.</p>
       <pre class="report" id="repText"></pre>
     </div>
   </div>
@@ -376,10 +377,10 @@
 <details class="vc-panel vc-panel--plain vc-accordion"><summary>Como a app calcula</summary>
   <div class="vc-accordion__body vc-panel__body mb-prose">
     <p>Loudness segundo a ITU-R BS.1770 (ponderação K, gates absoluto e relativo). True peak por sobreamostragem 4× com interpolação sinc. LRA entre os percentis 10 e 95 do loudness de curto prazo. Validado contra o filtro ebur128 do ffmpeg (diferença ≤ 0,1 LU).</p>
-    <p><strong>Tom por bandas:</strong> periodogramas Hann de 16384 pontos (até 180 janelas), densidade por Hz normalizada pela energia total. Com referência, o alvo é a média da referência inteira; sem ela, um modelo inclinado com ajustes por perfil.</p>
-    <p><strong>No tempo:</strong> blocos de 10 s com tom e dinâmica (crest mediano em janelas de 400 ms) e contraste com o bloco anterior. Análise fina: observações de 250 ms em janelas de 750 ms; um excesso só conta se persistir.</p>
-    <p><strong>Mistura sem master:</strong> cada suporte é avaliado sobre um master projetado: a mistura levada ao alvo do suporte (cassete −15, CD −12, streaming conforme a plataforma, vinil −16 LUFS sem limiter), com o teto do suporte. A limitação necessária indica quanto os picos da mistura vão sofrer.</p>
-    <p><strong>Cassete:</strong> agudos acima de 6 kHz em janelas de 10 ms face ao nível de saturação da fita (SOL a 10 kHz), com o teu tom de 1 kHz a 0 VU como referência. <strong>Vinil:</strong> sibilância como agudos acima de 6 kHz a menos de 9 dB do loudness integrado; durações por lado são valores habituais de corte.</p>
+    <p data-i18n="html"><strong>Tom por bandas:</strong> periodogramas Hann de 16384 pontos (até 180 janelas), densidade por Hz normalizada pela energia total. Com referência, o alvo é a média da referência inteira; sem ela, um modelo inclinado com ajustes por perfil.</p>
+    <p data-i18n="html"><strong>No tempo:</strong> blocos de 10 s com tom e dinâmica (crest mediano em janelas de 400 ms) e contraste com o bloco anterior. Análise fina: observações de 250 ms em janelas de 750 ms; um excesso só conta se persistir.</p>
+    <p data-i18n="html"><strong>Mistura sem master:</strong> cada suporte é avaliado sobre um master projetado: a mistura levada ao alvo do suporte (cassete −15, CD −12, streaming conforme a plataforma, vinil −16 LUFS sem limiter), com o teto do suporte. A limitação necessária indica quanto os picos da mistura vão sofrer.</p>
+    <p data-i18n="html"><strong>Cassete:</strong> agudos acima de 6 kHz em janelas de 10 ms face ao nível de saturação da fita (SOL a 10 kHz), com o teu tom de 1 kHz a 0 VU como referência. <strong>Vinil:</strong> sibilância como agudos acima de 6 kHz a menos de 9 dB do loudness integrado; durações por lado são valores habituais de corte.</p>
     <p>As versões geradas aplicam só filtros e ganho, sem limiter. Recomendações são heurísticas para orientar experiências, não correções automáticas. Confirma sempre de ouvido.</p>
   </div>
 </details>

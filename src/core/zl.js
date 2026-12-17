@@ -1,5 +1,6 @@
 // Preset nativo do ZL Equalizer 2 (formato da release 1.4.1), vindo do MAPP v2.7.
 // Fontes do formato no README. O plugin obtém-se à parte; não incluímos código do ZL.
+import { tr } from './i18n.js';
 import { BANDS } from './tonal.js';
 
 const ZL_DEFAULTS = {
@@ -45,6 +46,6 @@ export function buildZLPreset(plan, refName) {
   return {
     format: 'ZLEqualizerPreset', version: 1,
     state: node('ParaState', {}, [tree('Para', para), tree('State', state)]),
-    mixbrief: { targetPlugin: 'ZL Equalizer 2', schemaRelease: '1.4.1', song: plan.song, stage: plan.stage, mode: plan.mode, filters: plan.filters, outputGain: plan.outputGain, reference: refName || 'modelo', notes: 'Preset de ensaio. No modo dinâmico, base 0 dB e cortes limitados com threshold absoluto aproximado: confirma ao mesmo ganho de entrada. Auto gain e sidechain externo desligados.' },
+    mixbrief: { targetPlugin: 'ZL Equalizer 2', schemaRelease: '1.4.1', song: plan.song, stage: plan.stage, mode: plan.mode, filters: plan.filters, outputGain: plan.outputGain, reference: refName || tr`modelo`, notes: tr`Preset de ensaio. No modo dinâmico, base 0 dB e cortes limitados com threshold absoluto aproximado: confirma ao mesmo ganho de entrada. Auto gain e sidechain externo desligados.` },
   };
 }

@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 // Formato interno do áudio: { sr, ch: [Float32Array, Float32Array?], name }.
 // Só os dois primeiros canais são usados.
 
@@ -78,5 +79,5 @@ export function demo() {
     const r = kick + .35 * Math.sin(2 * Math.PI * 55 * t + 1.5) + hat * .6 + sib * .9 + rum + pad * .9 - .25 * pn;
     L[i] = Math.tanh(l * 1.9) * .97; R[i] = Math.tanh(r * 1.9) * .97;
   }
-  return { sr, ch: [L, R], name: 'Exemplo sintético (16 s)' };
+  return { sr, ch: [L, R], name: tr`Exemplo sintético (16 s)`, demo: true };
 }

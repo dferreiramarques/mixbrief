@@ -1,6 +1,7 @@
 // Gráficos SVG: cores só por variáveis CSS, para o tema claro/escuro trocar apenas cores.
+import { tr } from '../core/i18n.js';
 import { f1, fF, mmss } from '../core/format.js';
-import { BANDS } from '../core/tonal.js';
+import { BANDS, bandLabel } from '../core/tonal.js';
 
 const path = a => 'M' + a.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L');
 const size = s => ({ W: s.clientWidth, H: s.clientHeight });
@@ -49,10 +50,10 @@ export function drawRanges(s, rows) {
   for (const z of rows) {
     const x = X(z.i), b = BANDS[z.i];
     g += `<text x="${x}" y="${H - 8}" text-anchor="middle">${b[0] >= 1000 ? b[0] / 1000 + 'k' : b[0]}</text>`;
-    if (!z.valid) { g += `<text x="${x}" y="${Y(0) - 8}" text-anchor="middle">N/D</text>`; continue; }
+    if (!z.valid) { g += `<text x="${x}" y="${Y(0) - 8}" text-anchor="middle">${tr`N/D`}</text>`; continue; }
     const col = z.state === 'high' ? 'var(--amb)' : z.state === 'low' ? 'var(--blue)' : 'var(--green)';
     g += `<rect x="${x - bw / 2}" y="${Y(z.limit)}" width="${bw}" height="${Y(-z.limit) - Y(z.limit)}" fill="var(--green)" opacity=".14" stroke="var(--green)" stroke-opacity=".5"/>`;
-    g += `<line x1="${x}" x2="${x}" y1="${Y(0)}" y2="${Y(z.delta)}" stroke="${col}" stroke-width="2"/><circle cx="${x}" cy="${Y(z.delta)}" r="6" fill="${col}"><title>${b[2]} (${b[0]}–${b[1]} Hz): ${f1(z.delta)} dB, limite ±${f1(z.limit)} dB</title></circle>`;
+    g += `<line x1="${x}" x2="${x}" y1="${Y(0)}" y2="${Y(z.delta)}" stroke="${col}" stroke-width="2"/><circle cx="${x}" cy="${Y(z.delta)}" r="6" fill="${col}"><title>${bandLabel(z.i)} (${b[0]}–${b[1]} Hz): ${tr`${f1(z.delta)} dB, limite ±${f1(z.limit)} dB`}</title></circle>`;
   }
   s.innerHTML = g;
 }

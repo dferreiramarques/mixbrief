@@ -1,5 +1,6 @@
-// Formatação em português (vírgula decimal).
-export const f1 = (x, d = 1) => Number.isFinite(x) ? x.toFixed(d).replace('.', ',').replace(/^-(?=.*[1-9])/, '−').replace(/^-/, '') : '—';
+// Formatação de números: vírgula decimal em português e francês, ponto em inglês; sinal de menos tipográfico.
+import { decimalSep } from './i18n.js';
+export const f1 = (x, d = 1) => Number.isFinite(x) ? x.toFixed(d).replace('.', decimalSep()).replace(/^-(?=.*[1-9])/, '−').replace(/^-/, '') : '—';
 export const sg = (x, d = 1) => Number.isFinite(x) ? (x > 0 ? '+' : x < 0 ? '−' : '') + f1(Math.abs(x), d) : '—';
 export const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 export function timeLabel(s) {

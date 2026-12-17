@@ -1,5 +1,6 @@
 // Análise fina (vinda do MAPP v2.7): observações independentes de 250 ms, janelas sobrepostas
 // de 750 ms. Um excesso só conta se persistir durante o tempo escolhido.
+import { tr } from './i18n.js';
 import { db, quantile } from './dsp.js';
 import { slice } from './audio.js';
 import { bandAnalysis, BANDS } from './tonal.js';
@@ -14,7 +15,7 @@ export async function analyzeFine(a, progress = async () => {}) {
     return { valid: hi <= a.sr / 2, b0: alpha / a0, b2: -alpha / a0, a1: -2 * Math.cos(w) / a0, a2: (1 - alpha) / a0, z: a.ch.map(() => [0, 0]) };
   });
   for (let start = 0, index = 0; start < seconds; start += hop, index++) {
-    if (index % 8 === 0) await progress(`Análise fina: ${timeLabel(start)} / ${timeLabel(seconds)}…`);
+    if (index % 8 === 0) await progress(tr`Análise fina: ${timeLabel(start)} / ${timeLabel(seconds)}…`);
     const end = Math.min(seconds, start + hop), piece = slice(a, start, end), from = Math.round(start * a.sr), to = Math.round(end * a.sr), n = piece.ch[0].length, side = [];
     for (let j = 0; j < 9; j++) {
       const d = detectors[j];
@@ -35,7 +36,7 @@ export async function analyzeFine(a, progress = async () => {}) {
     if (rms > -100 && n > 0) { try { tonal = bandAnalysis(piece, { maxWindows: 1 }); } catch { tonal = null; } }
     chunks.push({ start, end, rms, tonal, side });
   }
-  return { windowSeconds: .75, hopSeconds: .25, detector: 'passa-banda de 2.ª ordem aproximado, RMS, soma energética estéreo', chunks };
+  return { windowSeconds: .75, hopSeconds: .25, detector: tr`passa-banda de 2.ª ordem aproximado, RMS, soma energética estéreo`, chunks };
 }
 
 // rows: comparison(mix, ref, model). stage: 'mix' | 'master'.
@@ -79,7 +80,7 @@ export function fineSummary(mix, fine, rows, stage, cfg = FINE_DEFAULTS) {
     result.push({
       band: j, frequency: Math.round(freq * 10) / 10, gain: 0, targetGain: -magnitude, q, type: 'Peak', stereo: 'Stereo', dynamic: true, threshold, knee: 3,
       attack: freq < 250 ? 150 : freq < 2000 ? 80 : 40, release: freq < 250 ? 400 : freq < 2000 ? 250 : 180, rmsLength: 20, rmsMix: 100, relative: false,
-      seconds: secs, coverage: activeSeconds ? secs / activeSeconds : 0, confidence: separation !== null && separation >= 4 ? 'separação de nível útil' : 'threshold a confirmar',
+      seconds: secs, coverage: activeSeconds ? secs / activeSeconds : 0, confidence: separation !== null && separation >= 4 ? tr`separação de nível útil` : tr`threshold a confirmar`,
       separationDB: separation, excessDB: quantile(excess, .75), events: sustained.map(r => ({ start: r.start, end: r.end })),
     });
     sustained.forEach(r => events.push({ band: j, start: r.start, end: r.end }));

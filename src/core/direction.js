@@ -3,7 +3,9 @@
 import { FAMILIES, destinationTargets } from './media.js';
 import { curveAt } from './measure.js';
 import { f1, sg, hz } from './format.js';
+import { tr, T } from './i18n.js';
 
+// n, lo, hi são chaves em português: mostrar com T().
 export const AXES = [
   { k: 'brightness', n: 'Brilho', lo: 'Escuro', hi: 'Brilhante' },
   { k: 'density', n: 'Densidade', lo: 'Dinâmico', hi: 'Denso' },
@@ -95,19 +97,19 @@ export function directionTargets(dir, ctx) {
 
 // O que a direção implica: conflitos e movimentos, no formato das recomendações ({l, t, d, fix}).
 export function directionImplications(t, r) {
-  const out = [], name = { mp3: 'streaming', cd: 'CD', vinil: 'vinil', cassete: 'cassete' };
+  const out = [], name = { mp3: () => tr`Streaming`, cd: () => tr`CD`, vinil: () => tr`Vinil`, cassete: () => tr`Cassete` };
   for (const [m, v] of Object.entries(t.dest)) {
     if (!v.limiter) {
-      if (v.lufs < v.T - .5) out.push({ l: 'warn', t: 'Vinil fica abaixo do alvo', d: `Sem limiter e com picos a ${f1(v.ceil)} dBFS, a mistura só chega a ${f1(v.lufs)} LUFS (alvo ${f1(v.T)}).`, fix: 'Controla os picos na mistura (transientes, subgrave) ou aceita um corte mais baixo.' });
+      if (v.lufs < v.T - .5) out.push({ l: 'warn', t: tr`Vinil fica abaixo do alvo`, d: tr`Sem limiter e com picos a ${f1(v.ceil)} dBFS, a mistura só chega a ${f1(v.lufs)} LUFS (alvo ${f1(v.T)}).`, fix: tr`Controla os picos na mistura (transientes, subgrave) ou aceita um corte mais baixo.` });
       continue;
     }
-    if (v.plr < t.plr[0] - .5) out.push({ l: 'warn', t: `${name[m][0].toUpperCase() + name[m].slice(1)}: loudness contra densidade`, d: `A ${f1(v.T)} LUFS com teto de ${f1(v.ceil)} ${v.unit}, o PLR máximo é ${f1(v.plr)} dB, abaixo do alvo de densidade (${f1(t.plr[0])}–${f1(t.plr[1])} dB).`, fix: 'Baixa o eixo de loudness ou aceita um master mais denso.' });
-    else if (v.lim > 6) out.push({ l: 'warn', t: `${name[m][0].toUpperCase() + name[m].slice(1)}: ${f1(v.lim)} dB de limitação`, d: `A mistura tem PLR de ${f1(r.plr)} dB; chegar a ${f1(v.T)} LUFS pede muita limitação.`, fix: 'Controla os picos mais altos na mistura antes do master (bateria, transientes isolados).' });
+    if (v.plr < t.plr[0] - .5) out.push({ l: 'warn', t: tr`${name[m]()}: loudness contra densidade`, d: tr`A ${f1(v.T)} LUFS com teto de ${f1(v.ceil)} ${v.unit}, o PLR máximo é ${f1(v.plr)} dB, abaixo do alvo de densidade (${f1(t.plr[0])}–${f1(t.plr[1])} dB).`, fix: tr`Baixa o eixo de loudness ou aceita um master mais denso.` });
+    else if (v.lim > 6) out.push({ l: 'warn', t: tr`${name[m]()}: ${f1(v.lim)} dB de limitação`, d: tr`A mistura tem PLR de ${f1(r.plr)} dB; chegar a ${f1(v.T)} LUFS pede muita limitação.`, fix: tr`Controla os picos mais altos na mistura antes do master (bateria, transientes isolados).` });
   }
-  if (r.plr < t.plr[0] - .5) out.push({ l: 'warn', t: 'A mistura já é mais densa do que a direção', d: `PLR da mistura ${f1(r.plr)} dB, alvo ${f1(t.plr[0])}–${f1(t.plr[1])} dB.`, fix: 'O master não devolve dinâmica: alivia compressão e limitação no master bus da mistura.' });
+  if (r.plr < t.plr[0] - .5) out.push({ l: 'warn', t: tr`A mistura já é mais densa do que a direção`, d: tr`PLR da mistura ${f1(r.plr)} dB, alvo ${f1(t.plr[0])}–${f1(t.plr[1])} dB.`, fix: tr`O master não devolve dinâmica: alivia compressão e limitação no master bus da mistura.` });
   const big = t.tone.filter(x => Math.abs(x.diff) > 2 * MASTER_EQ_MAX);
-  if (big.length) out.push({ l: 'warn', t: 'Diferenças de tom grandes demais para o master', d: big.map(x => `${hz(x.hz)} Hz: ${sg(x.diff)} dB`).join(' · '), fix: 'Corrige na mistura; o master move no máximo ±3 dB.' });
-  if (t.side.now != null && Math.abs(t.side.target - t.side.now) > 3) out.push({ l: 'info', t: t.side.target > t.side.now ? 'Mais largura do que o master consegue dar' : 'Mistura mais larga do que a direção', d: `Lados a ${f1(t.side.now)} dB do centro; alvo ${f1(t.side.target)} dB.`, fix: t.side.target > t.side.now ? 'Abre o panorama na mistura (duplas, pans, reverbs estéreo).' : 'Estreita na mistura ou aceita um master mais largo.' });
-  if (!out.length) out.push({ l: 'ok', t: 'Direção compatível com a mistura', d: 'O master consegue chegar aos alvos sem conflitos.', fix: '' });
+  if (big.length) out.push({ l: 'warn', t: tr`Diferenças de tom grandes demais para o master`, d: big.map(x => `${hz(x.hz)} Hz: ${sg(x.diff)} dB`).join(' · '), fix: tr`Corrige na mistura; o master move no máximo ±3 dB.` });
+  if (t.side.now != null && Math.abs(t.side.target - t.side.now) > 3) out.push({ l: 'info', t: t.side.target > t.side.now ? tr`Mais largura do que o master consegue dar` : tr`Mistura mais larga do que a direção`, d: tr`Lados a ${f1(t.side.now)} dB do centro; alvo ${f1(t.side.target)} dB.`, fix: t.side.target > t.side.now ? tr`Abre o panorama na mistura (duplas, pans, reverbs estéreo).` : tr`Estreita na mistura ou aceita um master mais largo.` });
+  if (!out.length) out.push({ l: 'ok', t: tr`Direção compatível com a mistura`, d: tr`O master consegue chegar aos alvos sem conflitos.`, fix: '' });
   return out;
 }

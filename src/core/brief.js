@@ -1,7 +1,8 @@
 // brief.json: a ponte entre a ferramenta online e o plugin (schema mastering-brief/1).
 // O plugin lê direction + targets para posicionar os eixos e destinations para os estágios finais; chain é sugestão.
 import { AXES, cleanDirection } from './direction.js';
-import { BANDS } from './tonal.js';
+import { BANDS, bandLabel } from './tonal.js';
+import { tr } from './i18n.js';
 
 export const BRIEF_SCHEMA = 'mastering-brief/1';
 const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
@@ -11,12 +12,12 @@ export function buildBrief(ctx) {
   const r = ctx.mix.r, t = ctx.targets, d = t.dest;
   const fixes = [
     ...ctx.guidance.filter(x => x.l == 'bad' || x.l == 'warn').map(x => ({ issue: x.t, detail: x.d, fix: x.fix || '' })),
-    ...(ctx.fine?.available ? ctx.fine.events.map(e => ({ t: [r2(e.start), r2(e.end)], hz: [BANDS[e.band][0], BANDS[e.band][1]], issue: `Excesso persistente em ${BANDS[e.band][2]}`, fix: 'EQ dinâmica ou ajuste na pista responsável, só nesse trecho.' })) : []),
-    ...t.tone.filter(x => Math.abs(x.diff) > 6).map(x => ({ hz: [x.hz, x.hz], issue: `Tom ${x.diff > 0 ? 'acima' : 'abaixo'} do alvo em ${r1(Math.abs(x.diff))} dB`, fix: 'Corrige na mistura; o master move no máximo ±3 dB.' })),
+    ...(ctx.fine?.available ? ctx.fine.events.map(e => ({ t: [r2(e.start), r2(e.end)], hz: [BANDS[e.band][0], BANDS[e.band][1]], issue: tr`Excesso persistente em ${bandLabel(e.band)}`, fix: tr`EQ dinâmica ou ajuste na pista responsável, só nesse trecho.` })) : []),
+    ...t.tone.filter(x => Math.abs(x.diff) > 6).map(x => ({ hz: [x.hz, x.hz], issue: x.diff > 0 ? tr`Tom acima do alvo em ${r1(Math.abs(x.diff))} dB` : tr`Tom abaixo do alvo em ${r1(Math.abs(x.diff))} dB`, fix: tr`Corrige na mistura; o master move no máximo ±3 dB.` })),
   ];
   return {
     schema: BRIEF_SCHEMA,
-    generator: { name: 'Mixbrief', version: ctx.version },
+    generator: { name: 'Mixbrief', version: ctx.version, lang: ctx.lang || 'pt' },
     created: new Date().toISOString(),
     source: { file: ctx.mix.name, stage: ctx.stage, sample_rate: r.sr, channels: r.st ? 2 : 1, duration_s: r2(r.dur), lufs_i: r2(r.I), tp: r2(r.tp), peak: r2(r.peak), plr: r2(r.plr), lra: r2(r.lra) },
     reference: ctx.ref ? { file: ctx.ref.name, lufs_i: r2(ctx.ref.r.I), tp: r2(ctx.ref.r.tp), plr: r2(ctx.ref.r.plr) } : null,
@@ -39,7 +40,7 @@ export function buildBrief(ctx) {
     },
     mix_fixes: fixes,
     chain: {
-      note: 'Sugestão de ponto de partida, não ordem.',
+      note: tr`Sugestão de ponto de partida, não ordem.`,
       hpf_hz: 25,
       eq: t.tone.filter(x => x.db !== 0).map(x => ({ hz: x.hz, db: x.db, q: .7 })),
       hf_shelf: t.hfSoften ? { hz: 12000, db: t.hfSoften } : null,
@@ -55,11 +56,11 @@ export function buildBrief(ctx) {
 // Lê um brief e devolve o que a ferramenta reaproveita (direção e contexto). Lança erro legível se não for um brief.
 export function parseBrief(text) {
   let j;
-  try { j = typeof text == 'string' ? JSON.parse(text) : text; } catch { throw new Error('O ficheiro não é JSON válido.'); }
-  if (!j || typeof j != 'object' || typeof j.schema != 'string' || !j.schema.startsWith('mastering-brief/')) throw new Error('Não é um brief (falta "schema": "mastering-brief/1").');
+  try { j = typeof text == 'string' ? JSON.parse(text) : text; } catch { throw new Error(tr`O ficheiro não é JSON válido.`); }
+  if (!j || typeof j != 'object' || typeof j.schema != 'string' || !j.schema.startsWith('mastering-brief/')) throw new Error(tr`Não é um brief (falta "schema": "mastering-brief/1").`);
   const major = +j.schema.split('/')[1];
-  if (major !== 1) throw new Error(`Versão de brief não suportada: ${j.schema}.`);
-  if (!j.direction || !AXES.some(a => a.k in j.direction)) throw new Error('O brief não tem direção.');
+  if (major !== 1) throw new Error(tr`Versão de brief não suportada: ${j.schema}.`);
+  if (!j.direction || !AXES.some(a => a.k in j.direction)) throw new Error(tr`O brief não tem direção.`);
   return { direction: cleanDirection(j.direction), family: j.context?.family ?? null, profile: j.context?.profile ?? null, source: j.source?.file ?? null };
 }
 

@@ -1,5 +1,6 @@
 // Medição técnica do ficheiro inteiro (vinda do pre-master): picos, true peak, loudness,
 // estéreo (global e abaixo de 150 Hz), espectro médio M/S e agudos no tempo (janelas de 10 ms).
+import { tr } from './i18n.js';
 import { db, biq, f2, fftPower, hann } from './dsp.js';
 import { loudness, truePeak } from './loudness.js';
 
@@ -9,7 +10,7 @@ export async function measure(a, progress = noop) {
   const sr = a.sr, L = a.ch[0], R = a.ch[1] || a.ch[0], n = L.length, st = a.ch.length > 1;
   const r = { sr, n, dur: n / sr, st };
 
-  await progress('A medir picos…');
+  await progress(tr`A medir picos…`);
   let dL = 0, dR = 0, clips = 0, rl = 0, rr = 0, eL = 0, eR = 0, eLR = 0;
   for (let i = 0; i < n; i++) {
     const x = L[i], y = R[i], ax = Math.abs(x), ay = Math.abs(y);
@@ -25,18 +26,18 @@ export async function measure(a, progress = noop) {
   const t = truePeak(a.ch.slice(0, 2));
   r.peak = db(t.pk); r.tp = db(t.tp);
 
-  await progress('A medir loudness…');
+  await progress(tr`A medir loudness…`);
   Object.assign(r, loudness(a.ch.slice(0, 2), sr));
   r.plr = r.tp - r.I;
 
-  await progress('A medir estéreo nos graves…');
+  await progress(tr`A medir estéreo nos graves…`);
   const kl = biq('lp', 150, .707, 0, sr), lL = f2(L, kl), lR = st ? f2(R, kl) : lL;
   let a1 = 0, a2 = 0, a3 = 0, sm = 0, ss = 0;
   for (let i = 0; i < n; i++) { const x = lL[i], y = lR[i]; a1 += x * x; a2 += y * y; a3 += x * y; sm += (x + y) ** 2; ss += (x - y) ** 2; }
   r.corrLow = st ? a3 / Math.sqrt(a1 * a2 + 1e-20) : 1;
   r.sideLow = 10 * Math.log10((ss + 1e-20) / (sm + 1e-20));
 
-  await progress('A calcular espectro…');
+  await progress(tr`A calcular espectro…`);
   const N = 8192, win = hann(N), F = Math.max(1, Math.min(300, Math.floor((n - N) / (N / 2))));
   const pm = new Float64Array(N / 2), ps = new Float64Array(N / 2);
   for (let f = 0; f < F; f++) {
@@ -56,7 +57,7 @@ export async function measure(a, progress = noop) {
     r.curve.push([f, sa / (hi - lo), sb / (hi - lo)]);
   }
 
-  await progress('A medir agudos no tempo…');
+  await progress(tr`A medir agudos no tempo…`);
   const kh = biq('hp', 6000, .707, 0, sr), HL = f2(L, kh), HR = st ? f2(R, kh) : HL, w = Math.round(sr * .01), T = Math.floor(n / w);
   const hf = new Float32Array(T), fb = new Float32Array(T);
   for (let j = 0; j < T; j++) {

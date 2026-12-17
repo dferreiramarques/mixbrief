@@ -1,4 +1,5 @@
 // PDF vetorial autónomo (do MAPP): Helvetica/WinAnsi, sem bibliotecas nem fontes externas.
+import { tr, T, getLocale } from '../core/i18n.js';
 import { f1, sg, timeLabel } from '../core/format.js';
 
 function latin(s) {
@@ -54,10 +55,10 @@ class LocalPDF {
     rows.forEach(r => row(r, false));
     this.y += 8;
   }
-  bytes(footer) {
+  bytes(footer, pageWord = 'Página') {
     const objects = [null, '<< /Type /Catalog /Pages 2 0 R >>', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [];
     this.pages.forEach((stream, i) => {
-      stream += `BT /F1 8 Tf 0.4 0.4 0.4 rg 1 0 0 1 36 20 Tm <${hex(`${footer} - Pagina ${i + 1} / ${this.pages.length}`)}> Tj ET\n`;
+      stream += `BT /F1 8 Tf 0.4 0.4 0.4 rg 1 0 0 1 36 20 Tm <${hex(`${footer} - ${pageWord} ${i + 1} / ${this.pages.length}`)}> Tj ET\n`;
       const content = objects.length;
       objects.push(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);
       const page = objects.length;
@@ -75,24 +76,24 @@ class LocalPDF {
 }
 
 export function reportPDF(rep) {
-  const p = new LocalPDF(`Mixbrief ${rep.app.version} - Relatorio`), m = rep.measurements;
-  p.heading(`${rep.file.name} · ${rep.file.stage == 'mix' ? 'mistura sem master' : 'master'}`);
-  p.paragraph(`${new Date(rep.date).toLocaleString('pt-PT')} · ${rep.reference ? 'Referência: ' + rep.reference.name + ` (${f1(rep.reference.lufs)} LUFS)` : 'Sem referência (modelo tonal)'}`);
-  p.paragraph(`Loudness ${f1(m.lufsIntegrated)} LUFS · True peak ${sg(m.truePeak)} dBTP · Sample peak ${sg(m.samplePeak)} dBFS · PLR ${f1(m.plr)} dB · LRA ${f1(m.lra)} LU · Correlação ${f1(m.correlation, 2)} (graves ${f1(m.correlationBelow150, 2)})`);
-  p.heading('Na mistura');
+  const p = new LocalPDF(`Mixbrief ${rep.app.version} - ${tr`Relatório`}`), m = rep.measurements;
+  p.heading(`${rep.file.name} · ${rep.file.stage == 'mix' ? tr`mistura sem master` : tr`master`}`);
+  p.paragraph(`${new Date(rep.date).toLocaleString({ pt: 'pt-PT', en: 'en-GB', fr: 'fr-FR' }[getLocale()])} · ${rep.reference ? tr`Referência: ${rep.reference.name} (${f1(rep.reference.lufs)} LUFS)` : tr`Sem referência (modelo tonal)`}`);
+  p.paragraph(tr`Loudness ${f1(m.lufsIntegrated)} LUFS · True peak ${sg(m.truePeak)} dBTP · Sample peak ${sg(m.samplePeak)} dBFS · PLR ${f1(m.plr)} dB · LRA ${f1(m.lra)} LU · Correlação ${f1(m.correlation, 2)} (graves ${f1(m.correlationBelow150, 2)})`);
+  p.heading(tr`Na mistura`);
   rep.mix.forEach(x => p.finding(x));
-  p.heading('Balanço tonal por banda');
-  p.table(['Banda Hz', 'Nome', 'Ficheiro dB', 'Alvo dB', 'Desvio dB', 'Estado'], rep.tonal.map(t => [t.band, t.label, f1(t.mix), f1(t.target), t.delta == null ? 'N/D' : f1(t.delta), { high: 'Possível excesso', low: 'Possível falta', ok: 'Dentro', na: 'N/D' }[t.state]]), [110, 130, 120, 120, 120, 170]);
+  p.heading(tr`Balanço tonal por banda`);
+  p.table([tr`Banda Hz`, tr`Nome`, tr`Ficheiro dB`, tr`Alvo dB`, tr`Desvio dB`, tr`Estado`], rep.tonal.map(t => [t.band, t.label, f1(t.mix), f1(t.target), t.delta == null ? tr`N/D` : f1(t.delta), T({ high: 'Possível excesso', low: 'Possível falta', ok: 'Dentro', na: 'N/D' }[t.state])]), [110, 130, 120, 120, 120, 170]);
   const flagged = rep.timeline.filter(t => t.contrast?.flagged?.length);
-  if (flagged.length) { p.heading('Transições com grande contraste'); p.table(['Bloco', 'Nível dB', 'Tom dB', 'Crest dB', 'Motivo'], flagged.map(t => [`${timeLabel(t.start)}-${timeLabel(t.end)}`, f1(t.contrast.level), f1(t.contrast.tone), f1(t.contrast.crest), t.contrast.flagged.join(', ')]), [140, 120, 120, 120, 270]); }
-  if (rep.persistentExcess.length) { p.heading('Excessos persistentes (análise fina)'); p.table(['Início', 'Fim', 'Banda Hz'], rep.persistentExcess.map(e => [timeLabel(e.start), timeLabel(e.end), e.band]), [200, 200, 370]); }
-  if (rep.stemFindings.length) { p.heading('Stems'); rep.stemFindings.forEach(x => p.finding(x)); }
+  if (flagged.length) { p.heading(tr`Transições com grande contraste`); p.table([tr`Bloco`, tr`Nível dB`, tr`Tom dB`, tr`Crest dB`, tr`Motivo`], flagged.map(t => [`${timeLabel(t.start)}-${timeLabel(t.end)}`, f1(t.contrast.level), f1(t.contrast.tone), f1(t.contrast.crest), t.contrast.flagged.join(', ')]), [140, 120, 120, 120, 270]); }
+  if (rep.persistentExcess.length) { p.heading(tr`Excessos persistentes (análise fina)`); p.table([tr`Início`, tr`Fim`, tr`Banda Hz`], rep.persistentExcess.map(e => [timeLabel(e.start), timeLabel(e.end), e.band]), [200, 200, 370]); }
+  if (rep.stemFindings.length) { p.heading(tr`Stems`); rep.stemFindings.forEach(x => p.finding(x)); }
   for (const v of Object.values(rep.media)) {
-    p.heading(`Suporte: ${v.name}${v.projected ? ` (master projetado a ${v.projection.targetLUFS} LUFS)` : ''}`);
+    p.heading(tr`Suporte: ${v.name}` + (v.projected ? ' ' + tr`(master projetado a ${f1(v.projection.targetLUFS)} LUFS)` : ''));
     v.findings.filter(x => x.level != 'ok').forEach(x => p.finding(x));
-    p.paragraph('Cadeia: ' + v.chain.join(' · '));
+    p.paragraph(tr`Cadeia:` + ' ' + v.chain.join(' · '));
   }
-  p.heading('Método e limites');
+  p.heading(tr`Método e limites`);
   p.paragraph(rep.notes);
-  return p.bytes('Mixbrief - analise heuristica; confirma de ouvido');
+  return p.bytes(tr`Mixbrief - análise heurística; confirma de ouvido`, tr`Página`);
 }

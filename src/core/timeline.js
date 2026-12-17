@@ -1,9 +1,11 @@
 // Análise ao longo da música (vinda do MAPP): blocos de 10 s com tom e dinâmica,
 // e contraste de nível, timbre e dinâmica entre blocos adjacentes.
+// reasons usa identificadores em português ('nível', 'timbre', 'dinâmica'); mostrar com T().
 import { db, quantile } from './dsp.js';
 import { slice } from './audio.js';
 import { bandAnalysis, BANDS } from './tonal.js';
 import { f1, sg, timeLabel } from './format.js';
+import { tr, T } from './i18n.js';
 
 export const DYNAMIC_DEFAULTS = { headroomTarget: 6, crestLow: 6, crestHigh: 12 };
 export const CONTRAST_DEFAULTS = { levelDB: 3, toneDB: 4, crestDB: 3 };
@@ -37,7 +39,7 @@ export async function analyzeSections(a, progress = async () => {}) {
   const sections = [], dur = a.ch[0].length / a.sr;
   for (let start = 0; start < dur; start += 10) {
     const end = Math.min(start + 10, dur);
-    await progress(`A analisar ${timeLabel(start)}–${timeLabel(end)}…`);
+    await progress(tr`A analisar ${timeLabel(start)}–${timeLabel(end)}…`);
     const piece = slice(a, start, end), dynamics = measureDynamics(piece);
     let tonal = null;
     if (!dynamics.silent) tonal = bandAnalysis(piece);
@@ -70,32 +72,34 @@ export function sectionContrasts(sections, cfg = CONTRAST_DEFAULTS) {
 }
 
 export function dynamicReading(d, cfg = DYNAMIC_DEFAULTS) {
-  if (d.silent) return 'Sinal muito baixo ou silêncio: sem apreciação de dinâmica.';
-  if (d.short || d.activeFrames < 3) return 'Amostra curta ou poucas janelas ativas: confiança reduzida.';
-  if (d.medianCrest < cfg.crestLow) return 'Pouco contraste pico/RMS: investigar limitação, compressão ou som sustentado.';
-  if (d.medianCrest >= cfg.crestHigh) return 'Transientes destacados face ao RMS; confirmar de ouvido o impacto e o arranjo.';
-  return 'Contraste pico/RMS intermédio; não prova nem exclui compressão.';
+  if (d.silent) return tr`Sinal muito baixo ou silêncio: sem apreciação de dinâmica.`;
+  if (d.short || d.activeFrames < 3) return tr`Amostra curta ou poucas janelas ativas: confiança reduzida.`;
+  if (d.medianCrest < cfg.crestLow) return tr`Pouco contraste pico/RMS: investigar limitação, compressão ou som sustentado.`;
+  if (d.medianCrest >= cfg.crestHigh) return tr`Transientes destacados face ao RMS; confirmar de ouvido o impacto e o arranjo.`;
+  return tr`Contraste pico/RMS intermédio; não prova nem exclui compressão.`;
 }
 
 export function headroomAdvice(d, cfg, master) {
-  if (d.silent) return 'Sem recomendação de ganho para sinal muito baixo ou silêncio.';
-  if (master) return 'Master: a margem de pré-master não se aplica. Qualquer EQ pode alterar os picos; volta a medir true peak e loudness depois.';
+  if (d.silent) return tr`Sem recomendação de ganho para sinal muito baixo ou silêncio.`;
+  if (master) return tr`Master: a margem de pré-master não se aplica. Qualquer EQ pode alterar os picos; volta a medir true peak e loudness depois.`;
   return d.headroom < cfg.headroomTarget
-    ? `Para o master ter onde trabalhar, cria ${f1(cfg.headroomTarget)} dB de margem: baixa cerca de ${f1(cfg.headroomTarget - d.headroom)} dB no master bus. Baixar o fader não recupera transientes já limitados.`
-    : 'Margem de trabalho disponível. Preserva os transientes; não aumentes a limitação só para igualar o volume da referência.';
+    ? tr`Para o master ter onde trabalhar, cria ${f1(cfg.headroomTarget)} dB de margem: baixa cerca de ${f1(cfg.headroomTarget - d.headroom)} dB no master bus. Baixar o fader não recupera transientes já limitados.`
+    : tr`Margem de trabalho disponível. Preserva os transientes; não aumentes a limitação só para igualar o volume da referência.`;
 }
 
 export function contrastText(s, c, sections) {
   if (!c?.available) return null;
   const prev = sections[c.previous];
   const median = quantile(sections.filter(z => !z.dynamics.silent && !z.dynamics.short).map(z => z.dynamics.rms), .5), offset = s.dynamics.rms - median;
+  const head = c.flagged ? tr`Grande contraste a rever` : tr`Transição dentro dos limites`;
+  const span = `${timeLabel(prev.start)}–${timeLabel(prev.end)} → ${timeLabel(s.start)}–${timeLabel(s.end)}`;
+  const crest = c.crestDB === null ? '—' : sg(c.crestDB) + ' dB';
+  const big = c.strongest ? ' ' + tr`Maior mudança: ${BANDS[c.strongest.band][0]}–${BANDS[c.strongest.band][1]} Hz, ${sg(c.strongest.delta)} dB.` : '';
   return {
-    title: `${c.flagged ? 'Grande contraste a rever' : 'Transição dentro dos limites'} · ${timeLabel(prev.start)}–${timeLabel(prev.end)} → ${timeLabel(s.start)}–${timeLabel(s.end)}`,
-    body: `Nível RMS ${sg(c.levelDB)} dB; contraste tonal ${f1(c.toneDB)} dB; crest mediano ${c.crestDB === null ? '—' : sg(c.crestDB) + ' dB'}.` +
-      (c.strongest ? ` Maior mudança: ${BANDS[c.strongest.band][0]}–${BANDS[c.strongest.band][1]} Hz, ${sg(c.strongest.delta)} dB.` : '') +
-      ` Este bloco está ${sg(offset)} dB face à mediana dos blocos ativos.`,
+    title: `${head} · ${span}`,
+    body: tr`Nível RMS ${sg(c.levelDB)} dB; contraste tonal ${f1(c.toneDB)} dB; crest mediano ${crest}.` + big + ' ' + tr`Este bloco está ${sg(offset)} dB face à mediana dos blocos ativos.`,
     action: c.reasons.includes('nível')
-      ? `Se a mudança de nível não for intencional, experimenta automação de cerca de ${sg(-offset)} dB. Uma entrada de refrão pode justificar o contraste.`
-      : c.reasons.length ? 'Revê o equilíbrio das pistas nesta transição; não apliques o desvio como ganho de EQ.' : '',
+      ? tr`Se a mudança de nível não for intencional, experimenta automação de cerca de ${sg(-offset)} dB. Uma entrada de refrão pode justificar o contraste.`
+      : c.reasons.length ? tr`Revê o equilíbrio das pistas nesta transição; não apliques o desvio como ganho de EQ.` : '',
   };
 }
