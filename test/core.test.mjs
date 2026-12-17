@@ -16,7 +16,7 @@ import { sectionContrasts, DYNAMIC_DEFAULTS } from '../src/core/timeline.js';
 import { fineSummary } from '../src/core/fine.js';
 import { buildReport, reportText } from '../src/core/report.js';
 
-const dir = mkdtempSync(join(tmpdir(), 'mixbrief-'));
+const dir = mkdtempSync(join(tmpdir(), 'mixcheck-'));
 
 function ffmpegStats(path) {
   const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', path, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' });
@@ -82,9 +82,9 @@ test('pipeline completo: mistura → relatório, nos quatro suportes e nas duas 
       guidance: stageGuidance(mix.bands, mix.r, rows, DYNAMIC_DEFAULTS, stage == 'master'),
       contrasts: sectionContrasts(mix.sections), fineSummary: fineSummary(mix.bands, mix.fine, rows, stage), media, zlPlan: null, stemFindings: [],
     });
-    assert.equal(rep.schema, 'mixbrief-report/1');
+    assert.equal(rep.schema, 'mixcheck-report/1');
     JSON.parse(JSON.stringify(rep));
-    assert.match(reportText(rep), /Mixbrief/);
+    assert.match(reportText(rep), /Mixcheck/);
   }
 });
 

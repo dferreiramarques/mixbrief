@@ -76,7 +76,7 @@ class LocalPDF {
 }
 
 export function reportPDF(rep) {
-  const p = new LocalPDF(`Mixbrief ${rep.app.version} - ${tr`Relatório`}`), m = rep.measurements;
+  const p = new LocalPDF(`Mixcheck ${rep.app.version} - ${tr`Relatório`}`), m = rep.measurements;
   p.heading(`${rep.file.name} · ${rep.file.stage == 'mix' ? tr`mistura sem master` : tr`master`}`);
   p.paragraph(`${new Date(rep.date).toLocaleString({ pt: 'pt-PT', en: 'en-GB', fr: 'fr-FR' }[getLocale()])} · ${rep.reference ? tr`Referência: ${rep.reference.name} (${f1(rep.reference.lufs)} LUFS)` : tr`Sem referência (modelo tonal)`}`);
   p.paragraph(tr`Loudness ${f1(m.lufsIntegrated)} LUFS · True peak ${sg(m.truePeak)} dBTP · Sample peak ${sg(m.samplePeak)} dBFS · PLR ${f1(m.plr)} dB · LRA ${f1(m.lra)} LU · Correlação ${f1(m.correlation, 2)} (graves ${f1(m.correlationBelow150, 2)})`);
@@ -95,5 +95,5 @@ export function reportPDF(rep) {
   }
   p.heading(tr`Método e limites`);
   p.paragraph(rep.notes);
-  return p.bytes(tr`Mixbrief - análise heurística; confirma de ouvido`, tr`Página`);
+  return p.bytes(tr`Mixcheck - análise heurística; confirma de ouvido`, tr`Página`);
 }

@@ -1,4 +1,4 @@
-// Relatório unificado: um objeto JSON (schema mixbrief-report/1) e uma versão em texto.
+// Relatório unificado: um objeto JSON (schema mixcheck-report/1) e uma versão em texto.
 import { BANDS, bandLabel } from './tonal.js';
 import { tr, T, getLocale } from './i18n.js';
 import { f1, sg, timeLabel } from './format.js';
@@ -10,8 +10,8 @@ const strip = ({ l, t, d, fix }) => ({ level: l, title: t, detail: d, action: fi
 export function buildReport(ctx) {
   const { mix, ref } = ctx, r = mix.r;
   return {
-    schema: 'mixbrief-report/1',
-    app: { name: 'Mixbrief', version: ctx.version, lang: getLocale() },
+    schema: 'mixcheck-report/1',
+    app: { name: 'Mixcheck', version: ctx.version, lang: getLocale() },
     date: new Date().toISOString(),
     file: { name: mix.name, stage: ctx.stage, sampleRate: r.sr, channels: r.st ? 2 : 1, durationSeconds: +r.dur.toFixed(2) },
     reference: ref ? { name: ref.name, lufs: +ref.r.I.toFixed(1), truePeak: +ref.r.tp.toFixed(1) } : null,
@@ -43,7 +43,7 @@ export function buildReport(ctx) {
 
 export function reportText(rep) {
   const m = rep.measurements, L = [];
-  L.push(`Mixbrief — ${rep.file.name} (${rep.file.stage == 'mix' ? tr`mistura sem master` : tr`master`})`);
+  L.push(`Mixcheck — ${rep.file.name} (${rep.file.stage == 'mix' ? tr`mistura sem master` : tr`master`})`);
   L.push(tr`Loudness ${f1(m.lufsIntegrated)} LUFS · True peak ${sg(m.truePeak)} dBTP · PLR ${f1(m.plr)} dB · LRA ${f1(m.lra)} LU · Correlação ${f1(m.correlation, 2)}`);
   if (rep.reference) L.push(tr`Referência: ${rep.reference.name} (${f1(rep.reference.lufs)} LUFS)`);
   L.push('', '== ' + tr`Na mistura` + ' ==');

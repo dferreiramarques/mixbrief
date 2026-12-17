@@ -1,4 +1,4 @@
-# Mixbrief
+# Mixcheck
 
 Análise de misturas e masters no browser. Junta o **MAPP** (diagnóstico da mistura) e o **pre-master** (regras por suporte) numa só ferramenta: o que corrigir na mistura, o tom face a uma referência, e o que cassete, CD, streaming e vinil vão exigir do master.
 
@@ -6,7 +6,7 @@ Fases 1 e 2 da convergência descrita em `MASTERING-CONVERGENCIA.md`: fusão das
 
 Tudo corre localmente: sem servidor, sem contas, sem uploads.
 
-**Usar online:** https://dferreiramarques.github.io/mixbrief/
+**Usar online:** https://dferreiramarques.github.io/mixcheck/
 
 ## Usar
 
@@ -27,7 +27,7 @@ Abre `dist/index.html` no Chrome ou no Edge (duplo clique serve). Carrega a mist
 | No tempo | Blocos de 10 s, contraste entre blocos, excessos persistentes (análise fina 250/750 ms) | MAPP |
 | Stems | Categoria por stem e experiências de EQ por instrumento | MAPP |
 | Suportes | Cassete, CD, streaming/MP3 e vinil: regras, timeline, cadeia no DAW; num master, gera e exporta a versão para cada suporte | pre-master |
-| Relatório | Texto, JSON (`mixbrief-report/1`) e PDF | MAPP + pre-master |
+| Relatório | Texto, JSON (`mixcheck-report/1`) e PDF | MAPP + pre-master |
 
 **Línguas:** português, inglês e francês (seletor no topo; por defeito, a língua do browser). Os números seguem a língua (vírgula decimal em pt e fr). O relatório, o PDF e o `brief.json` saem na língua escolhida; as chaves do JSON não mudam.
 

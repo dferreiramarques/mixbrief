@@ -17,7 +17,7 @@ export function buildBrief(ctx) {
   ];
   return {
     schema: BRIEF_SCHEMA,
-    generator: { name: 'Mixbrief', version: ctx.version, lang: ctx.lang || 'pt' },
+    generator: { name: 'Mixcheck', version: ctx.version, lang: ctx.lang || 'pt' },
     created: new Date().toISOString(),
     source: { file: ctx.mix.name, stage: ctx.stage, sample_rate: r.sr, channels: r.st ? 2 : 1, duration_s: r2(r.dur), lufs_i: r2(r.I), tp: r2(r.tp), peak: r2(r.peak), plr: r2(r.plr), lra: r2(r.lra) },
     reference: ctx.ref ? { file: ctx.ref.name, lufs_i: r2(ctx.ref.r.I), tp: r2(ctx.ref.r.tp), plr: r2(ctx.ref.r.plr) } : null,

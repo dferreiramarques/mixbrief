@@ -1,4 +1,4 @@
-// Interface do Mixbrief. Todo o texto vindo de ficheiros (nomes) passa por esc().
+// Interface do Mixcheck. Todo o texto vindo de ficheiros (nomes) passa por esc().
 import { parseWav, encodeWav, demo } from '../core/audio.js';
 import { biq, filt, f2, db } from '../core/dsp.js';
 import { loudness, truePeak } from '../core/loudness.js';
@@ -29,14 +29,14 @@ const S = {
   proc: {}, p: null, actx: null, src: null, which: null, t0: 0, off: 0,
   derived: null,
 };
-const KEY = 'mixbrief-settings-v1';
+const KEY = 'mixcheck-settings-v1', OLD_KEY = 'mixbrief-settings-v1';
 const set = {
   stage: 'mix', family: 'pop-rock', profile: 'neutro', tolerance: 3,
   dynamic: { ...DYNAMIC_DEFAULTS }, contrast: { ...CONTRAST_DEFAULTS }, fine: { ...FINE_DEFAULTS },
   zlMode: 'dynamic', zlBoosts: false, media: { ...DEFAULT_OPTS, vscope: 'track' }, theme: null, lang: null,
   direction: { ...NEUTRAL }, dirSource: 'neutral',
 };
-try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && typeof v === 'object') for (const k of Object.keys(set)) if (v[k] !== undefined && typeof v[k] === typeof set[k]) set[k] = typeof set[k] === 'object' && set[k] ? { ...set[k], ...v[k] } : v[k]; } catch { /* armazenamento bloqueado ou inválido */ }
+try { const v = JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY)); if (v && typeof v === 'object') for (const k of Object.keys(set)) if (v[k] !== undefined && typeof v[k] === typeof set[k]) set[k] = typeof set[k] === 'object' && set[k] ? { ...set[k], ...v[k] } : v[k]; } catch { /* armazenamento bloqueado ou inválido */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch { /* ignorado */ } };
 
 const model = () => ({ tolerance: set.tolerance, slope: bandSlope(FAMILIES[set.family].slope), offsets: (PROFILES[set.profile] || PROFILES.neutro).offsets, factors: FACTORS });
@@ -337,7 +337,7 @@ function renderSuporte() {
   $('procH').textContent = tr`Versão para ${v.name}`;
   const isMaster = master();
   for (const el of $('procPanel').querySelectorAll('input,button')) el.disabled = !isMaster && el.id !== 'pa' && el.id !== 'ps';
-  if (!isMaster) { $('procinfo').textContent = tr`Numa mistura sem master, a versão final faz-se no master (em breve no plugin Mixbrief). Aqui vês a projeção e podes ouvir o original.`; $('exp').textContent = tr`Exportar`; }
+  if (!isMaster) { $('procinfo').textContent = tr`Numa mistura sem master, a versão final faz-se no master (em breve no plugin de master). Aqui vês a projeção e podes ouvir o original.`; $('exp').textContent = tr`Exportar`; }
   else {
     if (!S.proc[S.medium]) S.proc[S.medium] = v.def;
     writeOpt(S.proc[S.medium]);
@@ -463,7 +463,7 @@ $('repCopy').onclick = async () => {
   catch { $('repCopy').textContent = tr`Não foi possível copiar`; }
   setTimeout(() => $('repCopy').textContent = tr`Copiar texto`, 1800);
 };
-const repName = ext => (S.mix?.name || 'mixbrief').replace(/\.[^.]+$/, '') + ' - Mixbrief.' + ext;
+const repName = ext => (S.mix?.name || 'mixcheck').replace(/\.[^.]+$/, '') + ' - Mixcheck.' + ext;
 $('repJson').onclick = () => download(new Blob([JSON.stringify(S.derived.report, null, 2)], { type: 'application/json' }), repName('json'));
 $('repPdf').onclick = () => { try { download(new Blob([reportPDF(S.derived.report)], { type: 'application/pdf' }), repName('pdf')); } catch (e) { console.error(e); $('status').textContent = tr`Erro ao gerar PDF: ${e.message}`; } };
 

@@ -31,5 +31,5 @@ export const T = s => look(s);
 export const decimalSep = () => (LOC === 'en' ? '.' : ',');
 
 // Texto do HTML que conta como chave: tem pelo menos duas letras e não é um termo igual em todas as línguas.
-const SAME = new Set(['Mixbrief', 'Hz', 'dB', 'dBFS', 'dBTP', 'LUFS', 'LU', 'RMS', 'CD', 'LRA', 'PLR', 'Loudness', 'Stems', 'High-pass', 'Low-pass']);
+const SAME = new Set(['Mixcheck', 'Hz', 'dB', 'dBFS', 'dBTP', 'LUFS', 'LU', 'RMS', 'CD', 'LRA', 'PLR', 'Loudness', 'Stems', 'High-pass', 'Low-pass']);
 export const isKey = k => (k.match(/\p{L}/gu) || []).length >= 2 && !SAME.has(k);

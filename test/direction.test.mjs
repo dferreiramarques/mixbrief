@@ -85,7 +85,7 @@ test('brief.json: schema, campos do plugin, JSON e leitura de volta', async () =
 
 test('brief.json: rejeita ficheiros que não são briefs', () => {
   assert.throws(() => parseBrief('{'), /JSON válido/);
-  assert.throws(() => parseBrief('{"schema":"mixbrief-report/1"}'), /Não é um brief/);
+  assert.throws(() => parseBrief('{"schema":"mixcheck-report/1"}'), /Não é um brief/);
   assert.throws(() => parseBrief('{"schema":"mastering-brief/2","direction":{"brightness":0}}'), /não suportada/);
   assert.throws(() => parseBrief('{"schema":"mastering-brief/1"}'), /direção/);
   assert.equal(briefFilename('A/B: mix.wav'), 'A_B_ mix.brief.json');

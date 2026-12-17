@@ -1,6 +1,6 @@
 # brief.json — `mastering-brief/1`
 
-O ficheiro que o Mixbrief exporta no separador **Direção** e que o plugin de master vai carregar. JSON em UTF-8; números em dB, LUFS, Hz e segundos. Gerado por [`src/core/brief.js`](../src/core/brief.js); as regras dos eixos estão em [`src/core/direction.js`](../src/core/direction.js).
+O ficheiro que o Mixcheck exporta no separador **Direção** e que o plugin de master vai carregar. JSON em UTF-8; números em dB, LUFS, Hz e segundos. Gerado por [`src/core/brief.js`](../src/core/brief.js); as regras dos eixos estão em [`src/core/direction.js`](../src/core/direction.js).
 
 ## Princípios
 
@@ -65,4 +65,4 @@ PLR e LRA habituais por família: pop e rock 9,5 dB / 5–9 LU; eletrónica 8 dB
 
 ## Leitura
 
-O Mixbrief lê um brief em **Direção → Abrir brief**: repõe os eixos, a família e o perfil. Rejeita JSON inválido, outro `schema` ou uma versão maior diferente de 1.
+O Mixcheck lê um brief em **Direção → Abrir brief**: repõe os eixos, a família e o perfil. Rejeita JSON inválido, outro `schema` ou uma versão maior diferente de 1.

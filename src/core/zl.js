@@ -12,7 +12,7 @@ const ZL_DEFAULTS = {
 export function zlFilename(song, dynamic) {
   let b = String(song || 'Musica').normalize('NFC').replace(/\.(wav|wave|mp3|flac|aiff?|ogg|m4a|aac)$/i, '').replace(/[<>:"/\\|?*\x00-\x1f\x7f]/g, '_').replace(/^[. ]+|[. ]+$/g, '');
   b = Array.from(b || 'Musica').slice(0, 120).join('');
-  return b + ' - Mixbrief ZL EQ2' + (dynamic ? ' Dynamic' : '') + '.json';
+  return b + ' - Mixcheck ZL EQ2' + (dynamic ? ' Dynamic' : '') + '.json';
 }
 
 // Plano estático: até 4 bandas fora do intervalo, cortes pequenos (e reforços opcionais).
@@ -46,6 +46,6 @@ export function buildZLPreset(plan, refName) {
   return {
     format: 'ZLEqualizerPreset', version: 1,
     state: node('ParaState', {}, [tree('Para', para), tree('State', state)]),
-    mixbrief: { targetPlugin: 'ZL Equalizer 2', schemaRelease: '1.4.1', song: plan.song, stage: plan.stage, mode: plan.mode, filters: plan.filters, outputGain: plan.outputGain, reference: refName || tr`modelo`, notes: tr`Preset de ensaio. No modo dinâmico, base 0 dB e cortes limitados com threshold absoluto aproximado: confirma ao mesmo ganho de entrada. Auto gain e sidechain externo desligados.` },
+    mixcheck: { targetPlugin: 'ZL Equalizer 2', schemaRelease: '1.4.1', song: plan.song, stage: plan.stage, mode: plan.mode, filters: plan.filters, outputGain: plan.outputGain, reference: refName || tr`modelo`, notes: tr`Preset de ensaio. No modo dinâmico, base 0 dB e cortes limitados com threshold absoluto aproximado: confirma ao mesmo ganho de entrada. Auto gain e sidechain externo desligados.` },
   };
 }
